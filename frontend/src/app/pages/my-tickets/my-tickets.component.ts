@@ -8,10 +8,11 @@ import { ApiService, errorText } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { CustomerTicket } from '../../models';
 import { LanguageService } from '../../services/language.service';
+import { TicketThreadComponent } from '../../ticket-thread.component';
 
 @Component({
   selector: 'app-my-tickets',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, TicketThreadComponent],
   template: `<section class="page">
     <header class="page-head">
       <h1>{{ language.tr('My requests') }}</h1>
@@ -39,16 +40,7 @@ import { LanguageService } from '../../services/language.service';
               {{ statusLabel(t.status) }}
             </span>
           </div>
-          <p>{{ t.message }}</p>
-          @if (t.staff_reply) {
-            <div class="ticket-reply">
-              <strong class="small">{{ language.tr('Support reply') }}</strong>
-              <p>{{ t.staff_reply }}</p>
-              <p class="muted small">{{ t.replied_at | date: 'dd.MM.yyyy HH:mm':undefined:language.dateLocale() }}</p>
-            </div>
-          } @else {
-            <p class="muted small">{{ language.tr('No reply yet. Support will answer here.') }}</p>
-          }
+          <app-ticket-thread [ticket]="t" (updated)="onTicketUpdated($event)" />
         </div>
       } @empty {
         <div class="empty">
@@ -79,6 +71,10 @@ export class MyTicketsComponent implements OnInit {
       next: (list) => { this.tickets.set(list); this.loading.set(false); },
       error: (err) => { this.error.set(this.language.tr(errorText(err))); this.loading.set(false); },
     });
+  }
+
+  onTicketUpdated(updated: CustomerTicket): void {
+    this.tickets.update((list) => list.map((t) => (t.ticket_id === updated.ticket_id ? updated : t)));
   }
 
   statusLabel(status: CustomerTicket['status']): string {

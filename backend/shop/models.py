@@ -322,9 +322,13 @@ class SupportTicket(models.Model):
         db_column="employee_id", related_name="handled_tickets",
     )
     closed_at = models.DateTimeField(null=True, blank=True)
-    # Ответ сотрудника поддержки. Его видит только владелец заказа
+    # Последний ответ сотрудника поддержки (копия последнего сообщения поддержки, чтобы список
+    # обращений и старый код не пришлось менять). Вся переписка лежит в TICKET_MESSAGES.
     staff_reply = models.TextField(blank=True, default="")
     replied_at = models.DateTimeField(null=True, blank=True)
+    # «Ответить до»: внутренний срок для сотрудников. Ставится при создании обращения и при каждом
+    # новом сообщении покупателя, сбрасывается, когда поддержка отвечает. Покупателю не показывается.
+    due_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "support_tickets"
@@ -338,6 +342,74 @@ class SupportTicket(models.Model):
 
     def __str__(self):
         return f"Ticket {self.ticket_id} ({self.topic}, {self.status})"
+
+
+
+class TicketMessage(models.Model):
+    """TICKET_MESSAGES — одно сообщение в переписке по обращению (покупателя или поддержки)."""
+
+    class Author(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        SUPPORT = "support", "Support"
+
+    message_id = models.AutoField(primary_key=True)
+    # FK -> SUPPORT_TICKETS. Обращения не удаляются, поэтому переписка сохраняется
+    ticket = models.ForeignKey(
+        SupportTicket, on_delete=models.CASCADE, db_column="ticket_id", related_name="messages"
+    )
+    author = models.CharField(max_length=10, choices=Author.choices)
+    # Какой сотрудник ответил (пусто для сообщений покупателя)
+    employee = models.ForeignKey(
+        Employee, on_delete=models.SET_NULL, null=True, blank=True,
+        db_column="employee_id", related_name="ticket_messages",
+    )
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "ticket_messages"
+        ordering = ["created_at", "message_id"]
+        constraints = [
+            # CHECK: автор только покупатель или поддержка
+            models.CheckConstraint(
+                condition=models.Q(author__in=["customer", "support"]),
+                name="ticket_message_author_valid",
+            ),
+        ]
+
+    def __str__(self):
+        return f"#{self.message_id} ({self.author}) to ticket {self.ticket_id}"
+
+
+class AuditLog(models.Model):
+    """AUDIT_LOG — журнал действий сотрудников: кто, что и когда сделал. Записи не меняются и не удаляются."""
+
+    class Action(models.TextChoices):
+        TICKET_TAKEN = "ticket_taken", "Ticket taken into work"
+        TICKET_REPLY = "ticket_reply", "Replied to ticket"
+        TICKET_STATUS = "ticket_status", "Ticket status changed"
+        TICKET_CLOSED = "ticket_closed", "Ticket closed"
+        PAYMENT_REFUND = "payment_refund", "Payment refunded"
+
+    log_id = models.AutoField(primary_key=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Сотрудник. SET_NULL: если сотрудника удалят, запись остаётся (логин хранится отдельно)
+    employee = models.ForeignKey(
+        Employee, on_delete=models.SET_NULL, null=True, blank=True,
+        db_column="employee_id", related_name="audit_entries",
+    )
+    actor = models.CharField(max_length=150)  # логин на момент действия
+    action = models.CharField(max_length=30, choices=Action.choices)
+    object_type = models.CharField(max_length=30)  # support_ticket, payment
+    object_id = models.CharField(max_length=40)
+    details = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        db_table = "audit_log"
+        ordering = ["-created_at", "-log_id"]
+
+    def __str__(self):
+        return f"{self.created_at:%Y-%m-%d %H:%M} {self.actor}: {self.action} {self.object_type} {self.object_id}"
 
 
 class StoreReview(models.Model):

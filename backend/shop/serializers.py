@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Avg
 from rest_framework import serializers
 
-from .models import Address, Category, Order, OrderItem, Payment, Product, Review, StockRequest, StoreReview, SupportTicket
+from .models import Address, Category, Order, OrderItem, Payment, Product, Review, StockRequest, StoreReview, SupportTicket, TicketMessage
 from .services import available_quantity
 
 
@@ -257,19 +257,51 @@ class SupportTicketSerializer(serializers.ModelSerializer):
         fields = ["ticket_id", "order_id", "topic", "status", "created_at"]
 
 
-class CustomerTicketSerializer(serializers.ModelSerializer):
-    """Обращение глазами покупателя: тема, текст, статус и ответ поддержки.
+class TicketMessageSerializer(serializers.ModelSerializer):
+    """Одно сообщение переписки. Какой именно сотрудник ответил, покупателю не показываем."""
 
-    Внутренние данные (кто из сотрудников обработал) покупателю не отдаём."""
+    class Meta:
+        model = TicketMessage
+        fields = ["message_id", "author", "text", "created_at"]
+
+
+class CustomerTicketSerializer(serializers.ModelSerializer):
+    """Обращение глазами покупателя: тема, статус и вся переписка.
+
+    Внутренние данные (кто из сотрудников обработал, срок ответа) покупателю не отдаём."""
 
     order_code = serializers.UUIDField(source="order.public_code", read_only=True)
+    messages = TicketMessageSerializer(many=True, read_only=True)
 
     class Meta:
         model = SupportTicket
         fields = [
             "ticket_id", "order_id", "order_code", "topic", "message", "status",
-            "created_at", "staff_reply", "replied_at",
+            "created_at", "staff_reply", "replied_at", "messages",
         ]
+
+
+class TicketMessageInputSerializer(serializers.Serializer):
+    """Покупатель дописывает в обращение. Понятную ошибку по тексту даёт check_support_message."""
+
+    message = serializers.CharField(max_length=1000, allow_blank=True)
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.messages)
+        return value
 
 
 class StockRequestSerializer(serializers.ModelSerializer):

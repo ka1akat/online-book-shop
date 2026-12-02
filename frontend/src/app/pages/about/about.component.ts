@@ -45,6 +45,7 @@ import { LanguageService } from '../../services/language.service';
         <li>{{ language.tr('Please write politely. Messages with rude words, links or meaningless text are not sent.') }}</li>
         <li>{{ language.tr('Support answers on the same order page. If you are logged in, all your messages and answers are in') }}
           <a routerLink="/account/tickets">{{ language.tr('My requests') }}</a>.</li>
+        <li>{{ language.tr('You can write again in the same request: the whole conversation stays in one place.') }}</li>
         <li>{{ language.tr('A request can be') }} <b>{{ language.tr('Open') }}</b>{{ language.tr(' (not seen yet), ') }} <b>{{ language.tr('In progress') }}</b>{{ language.tr(' (support is working on it) or ') }} <b>{{ language.tr('Closed') }}</b>{{ language.tr(' (solved).') }}</li>
       </ul>
     </div>

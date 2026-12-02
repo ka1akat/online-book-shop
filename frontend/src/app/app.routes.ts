@@ -16,6 +16,8 @@ import { AccountComponent } from './pages/account/account.component';
 import { AccountOverviewComponent } from './pages/account/account-overview.component';
 import { MyTicketsComponent } from './pages/my-tickets/my-tickets.component';
 import { AboutComponent } from './pages/about/about.component';
+import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 import { accountGuard, toAccount } from './auth.guard';
 import { ForYouComponent } from './pages/for-you/for-you.component';
 
@@ -52,5 +54,7 @@ export const routes: Routes = [
   { path: 'orders/:id', component: OrderComponent, title: 'Order · Online Book Shop' },
   { path: 'register', component: RegisterComponent, title: 'Sign up · Online Book Shop' },
   { path: 'login', component: LoginComponent, title: 'Log in · Online Book Shop' },
+  { path: 'forgot-password', component: ForgotPasswordComponent, title: 'Forgot password · Online Book Shop' },
+  { path: 'reset-password/:uid/:token', component: ResetPasswordComponent, title: 'Reset password · Online Book Shop' },
   { path: '**', redirectTo: '' },
 ];

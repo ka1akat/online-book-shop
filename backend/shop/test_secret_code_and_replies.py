@@ -174,10 +174,20 @@ class TicketRepliesTests(APITestCase):
         return user
 
     def reply_in_admin(self, text="We have refunded the money.", status="open"):
-        return self.client.post(
-            f"/admin/shop/supportticket/{self.ticket.pk}/change/",
-            {"status": status, "staff_reply": text},
-        )
+        """Форма обращения в админке: статус и блок переписки «Ticket messages» (с неделе 2)."""
+        existing = list(self.ticket.messages.all())
+        n = len(existing)
+        data = {
+            "status": status,
+            "messages-TOTAL_FORMS": str(n + 1), "messages-INITIAL_FORMS": str(n),
+            "messages-MIN_NUM_FORMS": "0", "messages-MAX_NUM_FORMS": "1000",
+            f"messages-{n}-text": text,
+        }
+        for i, message in enumerate(existing):
+            data[f"messages-{i}-message_id"] = message.pk
+            data[f"messages-{i}-ticket"] = self.ticket.pk
+            data[f"messages-{i}-text"] = message.text
+        return self.client.post(f"/admin/shop/supportticket/{self.ticket.pk}/change/", data)
 
     # --- сотрудник пишет ответ ---
     def test_support_can_write_a_reply(self):
@@ -200,7 +210,7 @@ class TicketRepliesTests(APITestCase):
     def test_customer_text_cannot_be_changed_by_reply_form(self):
         self.login_as("support")
         self.client.post(f"/admin/shop/supportticket/{self.ticket.pk}/change/",
-                         {"status": "open", "staff_reply": "ok reply", "message": "hacked text"})
+                         {"status": "open", "message": "hacked text"})
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.message, "Please refund this order.")
 

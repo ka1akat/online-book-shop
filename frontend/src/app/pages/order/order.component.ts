@@ -7,10 +7,11 @@ import { RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
 import { CustomerTicket, Order, SupportTicket, SupportTopic } from '../../models';
 import { LanguageService } from '../../services/language.service';
+import { TicketThreadComponent } from '../../ticket-thread.component';
 
 @Component({
   selector: 'app-order',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, TicketThreadComponent],
   templateUrl: './order.component.html',
 })
 export class OrderComponent implements OnInit, OnDestroy {
@@ -80,6 +81,11 @@ export class OrderComponent implements OnInit, OnDestroy {
       next: (list) => this.tickets.set(list),
       error: () => {}, // если не получилось, страница заказа всё равно работает
     });
+  }
+
+  // Покупатель дописал сообщение: заменяем обращение в списке на обновлённое
+  onTicketUpdated(updated: CustomerTicket): void {
+    this.tickets.update((list) => list.map((t) => (t.ticket_id === updated.ticket_id ? updated : t)));
   }
 
   statusLabel(status: CustomerTicket['status']): string {

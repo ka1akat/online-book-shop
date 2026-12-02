@@ -1,10 +1,17 @@
+import logging
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
+from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Avg, Count, F, Q, Sum
+from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.authentication import BasicAuthentication, SessionAuthentication
 from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
@@ -21,9 +28,16 @@ from .serializers import (
     LoginSerializer, OrderSerializer, PayOrderSerializer, ProductSerializer, RegisterSerializer,
     ReviewInputSerializer, ReviewSerializer, StoreReviewInputSerializer, StoreReviewSerializer, SupportRequestSerializer, SupportTicketSerializer,
     NotifyInputSerializer, StockRequestSerializer, WishlistInputSerializer, CustomerTicketSerializer,
-    PreferencesInputSerializer,
+    PreferencesInputSerializer, PasswordResetConfirmSerializer, PasswordResetRequestSerializer,
+    TicketMessageInputSerializer,
 )
 from .moderation import check_support_message
+from .security import (
+    TOO_MANY_LOGINS, TOO_MANY_REQUESTS, clear_attempts, client_ip, lock_seconds, register_attempt,
+)
+from .tickets import MAX_MESSAGES_PER_TICKET, add_customer_message, new_ticket
+
+logger = logging.getLogger(__name__)
 from .services import ShopError, create_order, expire_reservations, pay_order
 
 
@@ -60,8 +74,14 @@ TOKEN_SALT = "bookshop-auth"
 TOKEN_MAX_AGE = 60 * 60 * 24 * 7  # токен действует 7 дней
 
 
+def _password_fingerprint(user):
+    """Отпечаток текущего пароля. Он входит в токен, поэтому после смены пароля старые токены
+    перестают работать (хэш пароля меняется, отпечаток не совпадает)."""
+    return salted_hmac(TOKEN_SALT, user.password).hexdigest()[:20]
+
+
 def make_token(user):
-    return signing.dumps({"user_id": user.id}, salt=TOKEN_SALT)
+    return signing.dumps({"user_id": user.id, "pw": _password_fingerprint(user)}, salt=TOKEN_SALT)
 
 
 def user_from_token(request):
@@ -72,7 +92,13 @@ def user_from_token(request):
         data = signing.loads(header[len("Bearer "):], salt=TOKEN_SALT, max_age=TOKEN_MAX_AGE)
     except signing.BadSignature:  # подделан или истёк срок
         return None
-    return User.objects.filter(id=data.get("user_id"), is_active=True).first()
+    user = User.objects.filter(id=data.get("user_id"), is_active=True).first()
+    if user is None:
+        return None
+    # Токен выдан для другого пароля (пароль сменили или сбросили): он больше не действует
+    if not constant_time_compare(data.get("pw", ""), _password_fingerprint(user)):
+        return None
+    return user
 
 
 class LowStockView(ListAPIView):
@@ -407,16 +433,25 @@ def register_view(request):
 def login_view(request):
     data = LoginSerializer(data=request.data)
     data.is_valid(raise_exception=True)
-    user = authenticate(
-        request,
-        username=data.validated_data["email"].lower(),
-        password=data.validated_data["password"],
-    )
+    email = data.validated_data["email"].lower()
+
+    # После нескольких неверных паролей вход блокируется на несколько минут (подбор пароля).
+    # Неудачные попытки считает сигнал user_login_failed (см. security.py), его запускает authenticate().
+    wait = lock_seconds("login", email, client_ip(request))
+    if wait:
+        response = Response(
+            {"detail": TOO_MANY_LOGINS, "retry_after": wait}, status=status.HTTP_429_TOO_MANY_REQUESTS
+        )
+        response["Retry-After"] = str(wait)
+        return response
+
+    user = authenticate(request, username=email, password=data.validated_data["password"])
     if user is None:
         return Response(
             {"detail": "Incorrect email or password."},
             status=status.HTTP_401_UNAUTHORIZED,
         )
+    clear_attempts("login", email)
     return Response(
         {"id": user.id, "full_name": user.first_name, "email": user.email, "token": make_token(user)}
     )
@@ -472,9 +507,7 @@ def support_view(request):
     if order is None:
         return not_found
 
-    ticket = SupportTicket.objects.create(
-        order=order, customer=order.customer, topic=values["topic"], message=values["message"],
-    )
+    ticket = new_ticket(order, values["topic"], values["message"])
     return Response(SupportTicketSerializer(ticket).data, status=status.HTTP_201_CREATED)
 
 
@@ -492,6 +525,7 @@ def my_tickets_view(request):
     tickets = (
         SupportTicket.objects.filter(customer__email=user.email.lower())
         .select_related("order")
+        .prefetch_related("messages")
         .order_by("-created_at")
     )
     return Response(CustomerTicketSerializer(tickets, many=True).data)
@@ -505,8 +539,135 @@ def order_tickets_view(request, code):
     order = Order.objects.filter(public_code=code).first()
     if order is None:
         return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
-    tickets = order.support_tickets.select_related("order").order_by("-created_at")
+    tickets = order.support_tickets.select_related("order").prefetch_related("messages").order_by("-created_at")
     return Response(CustomerTicketSerializer(tickets, many=True).data)
+
+
+class TicketMessageThrottle(AnonRateThrottle):
+    """Не больше 20 дополнений в час с одного адреса: защита от спама в переписке."""
+
+    scope = "ticket_message"
+    rate = "20/hour"
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([TicketMessageThrottle])
+def ticket_message_view(request, code, ticket_id):
+    """Покупатель дописывает сообщение в своё обращение.
+
+    Секретный код заказа доказывает, что вы владелец: чужое обращение или обращение другого заказа
+    открыть нельзя (в обоих случаях ответ «не найдено»). Текст проходит ту же проверку, что и новое обращение."""
+    data = TicketMessageInputSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    text = data.validated_data["message"]
+
+    problem = check_support_message(text)
+    if problem:
+        return Response({"detail": problem}, status=status.HTTP_400_BAD_REQUEST)
+
+    order = Order.objects.filter(public_code=code).first()
+    ticket = order.support_tickets.filter(pk=ticket_id).first() if order else None
+    if ticket is None:
+        return Response({"detail": "Request not found."}, status=status.HTTP_404_NOT_FOUND)
+    if ticket.messages.count() >= MAX_MESSAGES_PER_TICKET:
+        return Response(
+            {"detail": "This request has too many messages. Please open a new request."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    add_customer_message(ticket, text)
+    ticket = SupportTicket.objects.select_related("order").prefetch_related("messages").get(pk=ticket.pk)
+    return Response(CustomerTicketSerializer(ticket).data, status=status.HTTP_201_CREATED)
+
+
+# ---------- Сброс пароля («Forgot password») ----------
+
+RESET_SENT = "If this e-mail is registered, we have sent a link to reset the password."
+RESET_INVALID = "This reset link is invalid or has expired. Please request a new one."
+
+
+def _reset_user(email):
+    """Сбрасывать пароль можно только у покупателей: аккаунты сотрудников и админов управляются в админке."""
+    return User.objects.filter(
+        username=email.lower(), is_active=True, is_staff=False, is_superuser=False
+    ).first()
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def password_reset_view(request):
+    """Шаг 1: покупатель вводит email, и на него уходит письмо со ссылкой.
+
+    Ответ всегда один и тот же (есть такой email или нет), чтобы нельзя было узнавать чужие адреса.
+    Запросы считаются по почте и по адресу посетителя: слишком частые запросы блокируются."""
+    data = PasswordResetRequestSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    email = data.validated_data["email"].lower()
+    ip = client_ip(request)
+
+    wait = lock_seconds("reset", email, ip)
+    if wait:
+        response = Response(
+            {"detail": TOO_MANY_REQUESTS, "retry_after": wait}, status=status.HTTP_429_TOO_MANY_REQUESTS
+        )
+        response["Retry-After"] = str(wait)
+        return response
+    register_attempt("reset", email, ip)
+
+    user = _reset_user(email)
+    if user is not None:
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)  # одноразовый, привязан к текущему паролю
+        link = f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}"
+        minutes = settings.PASSWORD_RESET_TIMEOUT // 60
+        try:
+            send_mail(
+                "Reset your Online Book Shop password",
+                f"Hello!\n\nTo choose a new password, open this link:\n{link}\n\n"
+                f"The link works once and expires in {minutes} minutes. "
+                "If you did not ask for it, just ignore this e-mail: your password stays the same.",
+                settings.DEFAULT_FROM_EMAIL or None,
+                [user.email],
+            )
+        except Exception:
+            # Не выдаём, что письмо не ушло: ответ одинаковый. Причина остаётся в журнале сервера.
+            logger.exception("Could not send the password reset e-mail to %s", user.email)
+    return Response({"detail": RESET_SENT})
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def password_reset_confirm_view(request):
+    """Шаг 2: по ссылке из письма покупатель задаёт новый пароль.
+
+    После смены пароля ссылка перестаёт работать, а все ранее выданные токены входа отзываются."""
+    data = PasswordResetConfirmSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    ip = client_ip(request)
+
+    wait = lock_seconds("reset-confirm", "", ip)
+    if wait:
+        return Response({"detail": TOO_MANY_REQUESTS, "retry_after": wait}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+    register_attempt("reset-confirm", "", ip)
+
+    user = None
+    try:
+        user = User.objects.filter(pk=force_str(urlsafe_base64_decode(data.validated_data["uid"]))).first()
+    except (ValueError, TypeError, OverflowError):
+        pass
+    if (
+        user is None or not user.is_active or user.is_staff or user.is_superuser
+        or not default_token_generator.check_token(user, data.validated_data["token"])
+    ):
+        return Response({"detail": RESET_INVALID}, status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(data.validated_data["password"])
+    user.save(update_fields=["password"])
+    return Response({"detail": "Your password has been changed. You can log in now."})
 
 
 # ---------- Покупатель, который вошёл на сайт ----------

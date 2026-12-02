@@ -117,6 +117,14 @@ export interface SupportTicket {
 }
 
 // Обращение глазами покупателя: статус и ответ поддержки (GET /api/my-tickets/ и /api/orders/<код>/tickets/)
+// Одно сообщение переписки по обращению: от покупателя или от поддержки
+export interface TicketMessage {
+  message_id: number;
+  author: 'customer' | 'support';
+  text: string;
+  created_at: string;
+}
+
 export interface CustomerTicket {
   ticket_id: number;
   order_id: number;
@@ -125,8 +133,9 @@ export interface CustomerTicket {
   message: string;
   status: 'open' | 'in_progress' | 'closed';
   created_at: string;
-  staff_reply: string; // пусто, пока поддержка не ответила
+  staff_reply: string; // последний ответ поддержки (пусто, пока поддержка не ответила)
   replied_at: string | null;
+  messages: TicketMessage[]; // вся переписка по порядку
 }
 
 export interface CartLine {
