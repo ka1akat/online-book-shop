@@ -154,15 +154,7 @@
                     {{ statusLabel(t.status) }}
                   </span>
                 </div>
-                <p class="small">{{ t.message }}</p>
-                @if (t.staff_reply) {
-                  <div class="ticket-reply">
-                    <strong class="small">{{ language.tr('Support reply') }}</strong>
-                    <p class="small">{{ t.staff_reply }}</p>
-                  </div>
-                } @else {
-                  <p class="muted small">{{ language.tr('No reply yet.') }}</p>
-                }
+                <app-ticket-thread [ticket]="t" (updated)="onTicketUpdated($event)" />
               </div>
             }
           }

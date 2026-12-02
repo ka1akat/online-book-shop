@@ -59,6 +59,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",  # отдаёт CSS/JS админки на сервере
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "shop.security.AdminLoginLockMiddleware",  # блокировка входа в админку после неудачных попыток
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -207,3 +208,12 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 # Адрес сайта для ссылок в письмах
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:4200").rstrip("/")
 
+
+# ---------- Поддержка и безопасность входа ----------
+# Внутренний срок ответа на обращение (часов). Показывается только сотрудникам.
+SUPPORT_REPLY_HOURS = int(os.environ.get("SUPPORT_REPLY_HOURS", "24"))
+# Блокировка после неудачных попыток входа: сколько попыток и на сколько минут
+LOGIN_MAX_FAILURES = int(os.environ.get("LOGIN_MAX_FAILURES", "5"))
+LOGIN_LOCK_MINUTES = int(os.environ.get("LOGIN_LOCK_MINUTES", "10"))
+# Ссылка «Forgot password» действует 1 час и работает один раз
+PASSWORD_RESET_TIMEOUT = 60 * 60

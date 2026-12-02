@@ -121,7 +121,21 @@ export class ApiService {
     return this.http.get<CustomerTicket[]>(`${API}/orders/${code}/tickets/`);
   }
 
-  // «Мои обращения»: все обращения вошедшего покупателя со статусом и ответом поддержки
+  // Покупатель дописывает сообщение в своё обращение (секретный код заказа доказывает, что оно его)
+  addTicketMessage(orderCode: string, ticketId: number, message: string): Observable<CustomerTicket> {
+    return this.http.post<CustomerTicket>(`${API}/orders/${orderCode}/tickets/${ticketId}/messages/`, { message });
+  }
+
+  // «Forgot password»: письмо со ссылкой и выбор нового пароля по этой ссылке
+  requestPasswordReset(email: string): Observable<{ detail: string }> {
+    return this.http.post<{ detail: string }>(`${API}/password-reset/`, { email });
+  }
+
+  confirmPasswordReset(uid: string, token: string, password: string): Observable<{ detail: string }> {
+    return this.http.post<{ detail: string }>(`${API}/password-reset/confirm/`, { uid, token, password });
+  }
+
+  // «Мои обращения»: все обращения вошедшего покупателя со статусом и перепиской
   getMyTickets(token: string): Observable<CustomerTicket[]> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
     return this.http.get<CustomerTicket[]>(`${API}/my-tickets/`, { headers });

@@ -826,3 +826,10 @@ nav {
   white-space: nowrap;
   border: 0;
 }
+
+/* Переписка по обращению: сообщения покупателя и поддержки */
+.thread { display: flex; flex-direction: column; gap: 8px; }
+.msg { border: 1px solid var(--border, #d9d4c7); border-radius: 8px; padding: 8px 12px; }
+.msg p { margin: 4px 0 0; white-space: pre-line; }
+.msg-support { background: #e1f1e6; border-color: #e1f1e6; }
+.thread textarea { width: 100%; }
