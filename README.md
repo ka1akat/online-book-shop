@@ -1,5 +1,31 @@
 # Online Book Shop
 
+## Живая версия (Render)
+
+| Что | Адрес |
+|---|---|
+| Сайт (Angular) | https://online-book-shop-xkbi.onrender.com |
+| API (Django REST) | https://online-book-shop-api.onrender.com/api/products/ |
+| Админка Django | https://online-book-shop-api.onrender.com/admin/ |
+
+Бесплатный сервер засыпает через 15 минут без посетителей: первый запрос может идти около минуты.
+Перед показом откройте сайт заранее.
+
+### Демо-логины для админки (по одному на роль)
+
+| Роль | Логин | Что может |
+|---|---|---|
+| Склад | `demo_warehouse` | книги и остатки, журнал склада |
+| Финансы | `demo_finance` | платежи и возвраты |
+| Поддержка | `demo_support` | обращения покупателей |
+| Менеджер | `demo_manager` | всё для чтения, отчёты |
+| Админ | `demo_admin` | всё, включая пользователей и роли |
+
+Пароль у всех один. Он **не хранится в репозитории** (репозиторий публичный): его задаёт переменная
+`DEMO_EMPLOYEE_PASSWORD` в Render → `online-book-shop-api` → Environment, а команде он есть в общем чате.
+При каждом деплое `build.sh` запускает `seed_employees --password "$DEMO_EMPLOYEE_PASSWORD" --reset`.
+Локально: `python manage.py seed_employees --password <ваш пароль>`.
+
 Учебный интернет-магазин книг (KBTU, Online Shop Team).
 Первая версия делает **главное действие** из Task 9:
 

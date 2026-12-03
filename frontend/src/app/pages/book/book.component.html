@@ -43,7 +43,7 @@
             <app-stars [rating]="b.avg_rating" />
             @if (b.review_count > 0) {
               <strong>{{ b.avg_rating }}</strong>
-              <span class="muted">{{ b.review_count }} {{ language.tr('reviews') }}</span>
+              <span class="muted">{{ b.review_count }} {{ language.reviewsWord(b.review_count) }}</span>
             } @else {
               <span class="muted">{{ language.tr('No reviews yet') }}</span>
             }

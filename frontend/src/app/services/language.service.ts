@@ -11,7 +11,7 @@ export type ShopLanguage = 'en' | 'ru' | 'kk';
 
 const translations: Record<ShopLanguage, Record<string, string>> = {
   en: {
-    'nav.catalog': 'Catalog', 'nav.reviews': 'Shop reviews', 'nav.about': 'About us', 'nav.cart': 'Cart', 'nav.login': 'Log in', 'nav.language': 'Language',
+    'nav.catalog': 'Catalog', 'nav.reviews': 'Shop reviews', 'nav.about': 'About us', 'nav.cart': 'Cart', 'nav.login': 'Log in', 'nav.language': 'Language', 'nav.menu': 'Menu', 'nav.darkMode': 'Dark mode', 'nav.lightMode': 'Light mode',
     'home.title': 'What book are you looking for?', 'home.description': 'Novels, fairy tales, fantasy and self-development books. Browse the catalog and order online.', 'home.signup': 'Sign up', 'home.browse': 'Browse catalog',
     'catalog.title': 'Our books', 'catalog.subtitle': 'Browse by category and find your next book', 'catalog.all': 'All',
     'catalog.priceFrom': 'Price from, ₸', 'catalog.priceTo': 'Price to, ₸', 'catalog.any': 'Any', 'catalog.rating': 'Rating', 'catalog.anyRating': 'Any rating',
@@ -20,7 +20,7 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.noMatch': 'No books match these filters.', 'catalog.byReviews': "by our customers' reviews",
   },
   ru: {
-    'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык',
+    'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык', 'nav.menu': 'Меню', 'nav.darkMode': 'Тёмная тема', 'nav.lightMode': 'Светлая тема',
     'home.title': 'Какую книгу вы ищете?', 'home.description': 'Романы, сказки, фантастика и книги по саморазвитию. Смотрите каталог и заказывайте онлайн.', 'home.signup': 'Регистрация', 'home.browse': 'Открыть каталог',
     'catalog.title': 'Наши книги', 'catalog.subtitle': 'Выберите категорию и найдите следующую книгу', 'catalog.all': 'Все',
     'catalog.priceFrom': 'Цена от, ₸', 'catalog.priceTo': 'Цена до, ₸', 'catalog.any': 'любая', 'catalog.rating': 'Рейтинг', 'catalog.anyRating': 'Любой рейтинг',
@@ -29,7 +29,7 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.noMatch': 'По этим фильтрам книги не найдены.', 'catalog.byReviews': 'по отзывам покупателей',
   },
   kk: {
-    'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл',
+    'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
     'home.title': 'Қандай кітап іздеп жүрсіз?', 'home.description': 'Романдар, ертегілер, қиял-ғажайып және өзін-өзі дамыту кітаптары. Каталогты қарап, онлайн тапсырыс беріңіз.', 'home.signup': 'Тіркелу', 'home.browse': 'Каталогты ашу',
     'catalog.title': 'Біздің кітаптар', 'catalog.subtitle': 'Санатты таңдап, келесі кітабыңызды табыңыз', 'catalog.all': 'Барлығы',
     'catalog.priceFrom': 'Бағасы, бастап ₸', 'catalog.priceTo': 'Бағасы, дейін ₸', 'catalog.any': 'кез келген', 'catalog.rating': 'Рейтингі', 'catalog.anyRating': 'Кез келген рейтинг',
@@ -357,6 +357,18 @@ export class LanguageService {
     localStorage.setItem(this.storageKey, value);
     document.documentElement.lang = value;
     this.updateTitle();
+  }
+
+  /** «1 review / 2 reviews», «1 отзыв / 3 отзыва / 5 отзывов» — правильное окончание по числу */
+  reviewsWord(count: number | null | undefined): string {
+    const n = Math.abs(count ?? 0);
+    if (this.current() === 'ru') {
+      const last = n % 10, lastTwo = n % 100;
+      if (last === 1 && lastTwo !== 11) return 'отзыв';
+      if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'отзыва';
+      return 'отзывов';
+    }
+    return n === 1 ? 'review' : 'reviews';
   }
 
   text(key: string): string {

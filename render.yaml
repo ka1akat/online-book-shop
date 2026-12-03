@@ -51,6 +51,9 @@ services:
         value: admin@bookshop.kz
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false
+      # Пароль демо-сотрудников (demo_warehouse … demo_admin), NFR-01. Секрет: Render спросит его сам
+      - key: DEMO_EMPLOYEE_PASSWORD
+        sync: false
 
   # ---------- Фронтенд: Angular ----------
   - type: web

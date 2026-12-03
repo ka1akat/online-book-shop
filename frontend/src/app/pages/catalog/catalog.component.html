@@ -109,7 +109,7 @@
               <app-stars [rating]="place.book.avg_rating" />
               <span class="podium-score">
                 {{ place.book.avg_rating | number: '1.1-1' }} ·
-                {{ place.book.review_count }} {{ language.tr('reviews') }}
+                {{ place.book.review_count }} {{ language.reviewsWord(place.book.review_count) }}
               </span>
               <span class="podium-price">{{ place.book.price | number: '1.0-0' }} ₸</span>
             </a>
@@ -161,7 +161,7 @@
     <a class="book-card-rating" [routerLink]="['/books', p.product_id]">
       <app-stars [rating]="p.avg_rating" />
       @if (p.review_count > 0) {
-        <span>{{ p.avg_rating }} · {{ p.review_count }} {{ language.tr('reviews') }}</span>
+        <span>{{ p.avg_rating }} · {{ p.review_count }} {{ language.reviewsWord(p.review_count) }}</span>
       } @else {
         <span>{{ language.text('catalog.noReviews') }}</span>
       }
