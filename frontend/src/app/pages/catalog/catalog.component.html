@@ -41,6 +41,11 @@
       }
     </div>
 
+    <!-- Вид каталога: полка или обычные карточки -->
+    <div class="view-switch" role="group" [attr.aria-label]="language.text('catalog.view')">
+      <button type="button" [class.view-on]="view() === 'shelf'" (click)="setView('shelf')">[ {{ language.text('catalog.shelf') }} ]</button>
+      <button type="button" [class.view-on]="view() === 'grid'" (click)="setView('grid')">[ {{ language.text('catalog.grid') }} ]</button>
+    </div>
     <button type="button" class="filters-btn" [class.filters-btn-on]="activeCount() > 0"
             [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(true)">
       [ {{ language.text('catalog.filters') }}@if (activeCount() > 0) { · {{ activeCount() }} } ]
@@ -146,11 +151,77 @@
   } @else if (visibleProducts().length === 0) {
     <p class="muted empty-result">{{ language.text('catalog.noMatch') }}</p>
   } @else {
-    <div class="book-grid">
-      @for (p of visibleProducts(); track p.product_id) {
-        <ng-container *ngTemplateOutlet="bookCard; context: { $implicit: p }" />
-      }
-    </div>
+    @if (view() === 'shelf') {
+      <!-- Книжная полка (по мотивам Stripe Press): книги стоят корешками, выбранная показывает обложку -->
+      <section class="shelf" [attr.aria-label]="language.text('catalog.shelf')">
+        <div class="shelf-marquee">
+          <div class="shelf-marquee-track" [style.animation-duration.s]="visibleProducts().length * 4 + 20">
+            @for (item of shelfMarquee(); track item.key) {
+              <button type="button" class="shelf-marquee-item" [class.sp-italic]="item.italic"
+                      [class.sp-active]="shelfBook()?.product_id === item.book.product_id" (click)="selectShelf(item.book)">
+                {{ language.bookTitle(item.book.product_name) }}<sup>({{ language.category(item.book.category_name) }})</sup>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="shelf-row-wrap">
+          <button type="button" class="shelf-arrow shelf-arrow-left" (click)="moveShelf(-1)" [attr.aria-label]="language.text('home.switch')">[ ← ]</button>
+          <div class="shelf-row">
+            @for (p of visibleProducts(); track p.product_id) {
+              @if (shelfBook()?.product_id === p.product_id) {
+                <!-- Выбранная книга: обложка «лицом» -->
+                <div class="shelf-cover" [id]="'shelf-' + p.product_id" [style.--cover]="coverColor(p)"
+                     [class]="'shelf-cover pattern-' + pattern(p)">
+                  <a class="shelf-cover-link" [routerLink]="['/books', p.product_id]">
+                    <span class="shelf-seal">B</span>
+                    <span class="shelf-cover-title">{{ language.bookTitle(p.product_name) }}</span>
+                    <span class="shelf-cover-line"></span>
+                    <span class="shelf-cover-author">{{ language.authorName(p.author) }}</span>
+                  </a>
+                </div>
+              } @else {
+                <!-- Остальные книги: корешки разной толщины и высоты -->
+                <button type="button" class="shelf-spine" [id]="'shelf-' + p.product_id"
+                        [class]="'shelf-spine pattern-' + pattern(p)"
+                        [style.--cover]="coverColor(p)" [style.width.px]="spineWidth(p)" [style.height.px]="spineHeight(p)"
+                        [attr.aria-label]="language.bookTitle(p.product_name)" (click)="selectShelf(p)">
+                  <span class="shelf-spine-author">{{ language.authorName(p.author) }}</span>
+                  <span class="shelf-spine-title">{{ language.bookTitle(p.product_name) }}</span>
+                  <span class="shelf-seal">B</span>
+                </button>
+              }
+            }
+          </div>
+          <button type="button" class="shelf-arrow shelf-arrow-right" (click)="moveShelf(1)" [attr.aria-label]="language.text('home.switch')">[ → ]</button>
+        </div>
+
+        @if (shelfBook(); as b) {
+          <!-- Нижняя строка: название, цена, рейтинг и действия -->
+          <div class="shelf-bar">
+            <span class="shelf-bar-left">
+              [▸] {{ language.bookTitle(b.product_name) }} · {{ b.price | number: '1.0-0' }} ₸
+              @if (b.review_count > 0) { · ★ {{ b.avg_rating | number: '1.1-1' }} }
+              @if (b.available === 0) { · {{ language.text('catalog.outOfStock') }} }
+              @if (cart.quantityOf(b.product_id) > 0) { · {{ language.tr('In cart') }}: {{ cart.quantityOf(b.product_id) }} }
+            </span>
+            <span class="shelf-bar-right">
+              @if (b.available > 0) {
+                <button type="button" [disabled]="!canAdd(b)" (click)="cart.add(b)">{{ language.text('catalog.addToCart') }} [+]</button>
+                <span aria-hidden="true">|</span>
+              }
+              <a [routerLink]="['/books', b.product_id]">{{ language.text('catalog.openBook') }} [+]</a>
+            </span>
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="book-grid">
+        @for (p of visibleProducts(); track p.product_id) {
+          <ng-container *ngTemplateOutlet="bookCard; context: { $implicit: p }" />
+        }
+      </div>
+    }
   }
 </section>
 
