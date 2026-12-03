@@ -28,14 +28,7 @@ export class AppComponent {
     // Перешли на другую страницу — закрываем меню
     inject(Router)
       .events.pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event) => {
-        this.menuOpen.set(false);
-        // Класс is-account на <html>: в личном кабинете свой дизайн, на остальных страницах - пастельный фон.
-        // Раньше это проверялось через CSS :has(.account), но Safari не всегда пересчитывает :has
-        // после ухода из кабинета, и фон оставался бежевым.
-        const url = (event as NavigationEnd).urlAfterRedirects;
-        document.documentElement.classList.toggle('is-account', url.startsWith('/account'));
-      });
+      .subscribe(() => this.menuOpen.set(false));
   }
 
   toggleMenu(): void {

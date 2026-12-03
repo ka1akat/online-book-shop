@@ -346,6 +346,22 @@ Object.assign(authorNames, CATALOG_AUTHORS);
 Object.assign(phrases.ru, CATALOG_PHRASES.ru);
 Object.assign(phrases.kk, CATALOG_PHRASES.kk);
 
+// Личный кабинет в виде книги (оглавление и полки)
+Object.assign(phrases.ru, {
+  'Contents': 'Оглавление', 'Chapter': 'Глава', 'Open': 'Открыть', 'Bought': 'Купленные', 'Waiting list': 'Лист ожидания',
+  'In cart': 'В корзине', 'My': 'Моя',
+  'No saved books yet - find one in the catalog →': 'Сохранённых книг пока нет - найдите в каталоге →',
+  'No paid orders yet - your books will stand here →': 'Оплаченных заказов пока нет - ваши книги будут стоять здесь →',
+  'Not waiting for any book →': 'Вы не ждёте ни одну книгу →', 'The cart is empty →': 'Корзина пуста →',
+});
+Object.assign(phrases.kk, {
+  'Contents': 'Мазмұны', 'Chapter': 'Тарау', 'Open': 'Ашу', 'Bought': 'Сатып алынған', 'Waiting list': 'Күту тізімі',
+  'In cart': 'Себетте', 'My': 'Менің',
+  'No saved books yet - find one in the catalog →': 'Сақталған кітап әзірге жоқ - каталогтан табыңыз →',
+  'No paid orders yet - your books will stand here →': 'Төленген тапсырыс әзірге жоқ - кітаптарыңыз осында тұрады →',
+  'Not waiting for any book →': 'Ешбір кітапты күтпейсіз →', 'The cart is empty →': 'Себет бос →',
+});
+
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private title = inject(Title);
