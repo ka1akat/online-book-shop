@@ -211,6 +211,10 @@
               @if (cart.quantityOf(b.product_id) > 0) { · {{ language.tr('In cart') }}: {{ cart.quantityOf(b.product_id) }} }
             </span>
             <span class="shelf-bar-right">
+              @if (cart.quantityOf(b.product_id) > 0) {
+                <button type="button" (click)="removeOne(b)">{{ language.text('catalog.removeFromCart') }} [−]</button>
+                <span aria-hidden="true">|</span>
+              }
               @if (b.available > 0) {
                 <button type="button" [disabled]="!canAdd(b)" (click)="cart.add(b)">{{ language.text('catalog.addToCart') }} [+]</button>
                 <span aria-hidden="true">|</span>

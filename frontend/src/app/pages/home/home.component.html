@@ -60,7 +60,6 @@
           <button type="button" (click)="prev()" [attr.aria-label]="language.text('home.switch')">[ ← ]</button>
           <span>{{ index() + 1 }} / {{ books().length }}</span>
           <button type="button" (click)="next()" [attr.aria-label]="language.text('home.switch')">[ → ]</button>
-          <a [routerLink]="['/books', book.product_id]">[ {{ language.text('home.open') }} ]</a>
         </div>
       </div>
 

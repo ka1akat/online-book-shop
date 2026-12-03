@@ -93,7 +93,8 @@ export class CatalogComponent implements OnInit {
   ];
 
   // ---------- Книжная полка ----------
-  view = signal<'shelf' | 'grid'>(this.savedView());
+  // Каталог всегда открывается полкой: покупатель сначала видит книги «на полке»
+  view = signal<'shelf' | 'grid'>('shelf');
   private shelfId = signal('');
   // Выбранная книга на полке; если её нет среди найденных — первая книга
   shelfBook = computed<Product | null>(() => {
@@ -241,11 +242,11 @@ export class CatalogComponent implements OnInit {
 
   setView(view: 'shelf' | 'grid'): void {
     this.view.set(view);
-    try { localStorage.setItem('bookshop_catalog_view', view); } catch { /* не запоминаем */ }
   }
 
-  private savedView(): 'shelf' | 'grid' {
-    try { return localStorage.getItem('bookshop_catalog_view') === 'grid' ? 'grid' : 'shelf'; } catch { return 'shelf'; }
+  // Убрать один экземпляр из корзины (при нуле книга уходит из корзины)
+  removeOne(p: Product): void {
+    this.cart.setQuantity(p, this.cart.quantityOf(p.product_id) - 1);
   }
 
   selectShelf(book: Product): void {
