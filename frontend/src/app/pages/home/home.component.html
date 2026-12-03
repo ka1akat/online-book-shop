@@ -3,9 +3,6 @@
   <div class="sp-bar">
     <span class="sp-label">[ {{ language.text('home.topLabel') }} ]</span>
     <span class="sp-bar-links">
-      @if (!auth.user()) {
-        <a class="sp-label sp-link" routerLink="/register">[ {{ language.text('home.newHere') }} → ]</a>
-      }
       <a class="sp-label sp-link" routerLink="/catalog">[ {{ language.text('home.toCatalog') }} → ]</a>
     </span>
   </div>

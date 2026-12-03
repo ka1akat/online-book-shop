@@ -37,7 +37,8 @@
           <span class="cart-count">{{ cart.count() }}</span>
         }
       </a>
-      <a routerLink="/login" routerLinkActive="active">{{ language.text('nav.login') }}</a>
+      <!-- Вход и регистрация — через книгу-приглашение -->
+      <a routerLink="/welcome" routerLinkActive="active">{{ language.text('nav.login') }}</a>
     }
     <!-- Светлая / тёмная тема -->
     <button
