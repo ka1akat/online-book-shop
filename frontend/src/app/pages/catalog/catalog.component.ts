@@ -1,3 +1,4 @@
+import { coverColor } from '../../book-cover';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -116,7 +117,6 @@ export class CatalogComponent implements OnInit {
   };
 
   // Цвет «обложки» зависит от жанра — просто для красоты
-  private palette = ['#2f5d50', '#8a3b2e', '#3b4a7a', '#6b4f2a', '#5a3d6e', '#2d6170'];
 
   ngOnInit(): void {
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items) });
@@ -236,8 +236,7 @@ export class CatalogComponent implements OnInit {
   }
 
   coverColor(p: Product): string {
-    const n = [...p.product_id].reduce((s, ch) => s * 31 + ch.charCodeAt(0), 7);
-    return this.palette[n % this.palette.length];
+    return coverColor(p.product_id);
   }
 
   setView(view: 'shelf' | 'grid'): void {

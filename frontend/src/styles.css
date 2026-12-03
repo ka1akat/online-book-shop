@@ -1493,3 +1493,15 @@ html:not(:has(.account)) .filters-btn, html:not(:has(.account)) .view-switch but
 .sp-comment-text { margin: 0; font-size: 17px; line-height: 1.55; }
 .sp-comment-empty { color: var(--muted); font-style: italic; font-size: 15px; }
 @media (max-width: 760px) { .sp-comments { grid-template-columns: 1fr; } }
+
+/* Страница книги: та же 3D-книга, что на главной */
+.book-detail:has(.book-detail-visual) { grid-template-columns: 300px 1fr; }
+.book-detail-visual { display: grid; place-items: center; padding: 16px 0 20px; perspective: 1400px; }
+.book-detail-visual .sp-book { --w: 230px; --h: 324px; --t: 34px; margin-bottom: 34px; }
+.book-detail-visual .sp-book-name { font-size: 30px; }
+.book-cart-line { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+@media (max-width: 760px) {
+  .book-detail:has(.book-detail-visual) { grid-template-columns: 1fr; }
+  .book-detail-visual .sp-book { --w: 200px; --h: 282px; --t: 32px; }
+  .book-detail-visual .sp-book-name { font-size: 26px; }
+}

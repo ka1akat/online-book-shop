@@ -12,9 +12,10 @@ import { CartService } from '../../services/cart.service';
 import { LanguageService } from '../../services/language.service';
 import { Product, Review } from '../../models';
 import { StarsComponent } from '../../stars.component';
+import { COVER_PALETTE, coverColor } from '../../book-cover';
 
-// Те же цвета «обложек», что и в каталоге, чтобы книга выглядела одинаково везде
-const PALETTE = ['#2f5d50', '#8a3b2e', '#3b4a7a', '#6b4f2a', '#5a3d6e', '#2d6170'];
+// Те же цвета «обложек», что и в каталоге и на странице книги
+const PALETTE = COVER_PALETTE;
 
 @Component({
   selector: 'app-home',
@@ -110,8 +111,7 @@ export class HomeComponent implements OnInit {
   resetTilt(): void { this.tiltX.set(0); this.tiltY.set(0); }
 
   coverColor(book: Product): string {
-    const n = [...book.product_id].reduce((s, ch) => s * 31 + ch.charCodeAt(0), 7);
-    return PALETTE[n % PALETTE.length];
+    return coverColor(book.product_id);
   }
 
   // Аватар отзыва: первые буквы имени и цвет, который всегда одинаковый для одного имени
