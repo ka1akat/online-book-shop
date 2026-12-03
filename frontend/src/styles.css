@@ -1648,7 +1648,8 @@ html .filters-btn, html .view-switch button:not(.view-on) { background: var(--gl
    ===================================================================== */
 .wb-scene {
   --w: 340px; --h: 480px;
-  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden;
+  --ease: cubic-bezier(.65, 0, .35, 1);
+  position: fixed; inset: 0; z-index: 200; overflow: hidden;
   background:
     radial-gradient(40% 45% at 15% 20%, #f6d2dd 0%, transparent 70%),
     radial-gradient(45% 50% at 85% 15%, #d9def7 0%, transparent 70%),
@@ -1667,15 +1668,18 @@ html .filters-btn, html .view-switch button:not(.view-on) { background: var(--gl
 .wb-top { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 
 .wb-book {
-  position: relative; width: var(--w); height: var(--h); perspective: 2000px; cursor: pointer;
-  transition: transform 1.2s cubic-bezier(.6, 0, .2, 1);
-  animation: wb-drop .8s cubic-bezier(.2, .8, .2, 1) backwards;
+  position: absolute; left: 50%; top: 50%; margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  width: var(--w); height: var(--h); perspective: 2000px; cursor: pointer;
+  transform: translateX(19vw) rotate(-7deg);
+  transition: transform 1.6s var(--ease);
+  animation: wb-drop 1.2s cubic-bezier(.2, .8, .2, 1) .3s backwards;
 }
+.wb-scene:not(.wb-open) .wb-book:hover { transform: translateX(19vw) rotate(-4deg) translateY(-8px); transition-duration: .6s; }
 .wb-book::after {
   content: ''; position: absolute; left: 4%; right: -2%; bottom: -26px; height: 30px; border-radius: 50%;
-  background: rgba(40, 25, 50, .28); filter: blur(16px); z-index: -1; transition: left 1.2s, right 1.2s;
+  background: rgba(40, 25, 50, .28); filter: blur(16px); z-index: -1; transition: left 2.4s var(--ease) 1s;
 }
-.wb-open .wb-book { transform: translateX(calc(var(--w) / 2)); cursor: default; }
+.wb-open .wb-book { transform: translateX(calc(var(--w) / 2)) rotate(0deg); cursor: default; }
 .wb-open .wb-book::after { left: -96%; }
 
 /* Правая страница с приглашением */
@@ -1701,16 +1705,18 @@ html .filters-btn, html .view-switch button:not(.view-on) { background: var(--gl
 .wb-guest:hover { color: #1f1b16; text-decoration: underline; text-underline-offset: 4px; }
 .wb-page-inner > * { opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
 .wb-open .wb-page-inner > * { opacity: 1; transform: none; }
-.wb-open .wb-page-inner > *:nth-child(2) { transition-delay: .9s; } .wb-open .wb-page-inner > *:nth-child(1) { transition-delay: .8s; }
-.wb-open .wb-page-inner > *:nth-child(3) { transition-delay: 1s; } .wb-open .wb-page-inner > *:nth-child(4) { transition-delay: 1.1s; }
-.wb-open .wb-page-inner > *:nth-child(5) { transition-delay: 1.2s; } .wb-open .wb-page-inner > *:nth-child(6) { transition-delay: 1.3s; }
+.wb-page-inner > * { transition-duration: .9s; }
+.wb-open .wb-page-inner > *:nth-child(1) { transition-delay: 2.6s; } .wb-open .wb-page-inner > *:nth-child(2) { transition-delay: 2.8s; }
+.wb-open .wb-page-inner > *:nth-child(3) { transition-delay: 3s; } .wb-open .wb-page-inner > *:nth-child(4) { transition-delay: 3.2s; }
+.wb-open .wb-page-inner > *:nth-child(5) { transition-delay: 3.4s; } .wb-open .wb-page-inner > *:nth-child(6) { transition-delay: 3.6s; }
 
 /* Обложка */
 .wb-cover {
   position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d;
-  transition: transform 1.4s cubic-bezier(.6, 0, .2, 1);
+  transition: transform 2.6s var(--ease);
 }
-.wb-open .wb-cover { transform: rotateY(-180deg); }
+/* Сначала книга выезжает в центр (1.6 с), потом медленно открывается обложка (2.6 с) */
+.wb-open .wb-cover { transform: rotateY(-180deg); transition-delay: 1s; }
 .wb-cover-front, .wb-cover-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
 .wb-cover-front {
   border-radius: 2px 8px 8px 2px;
@@ -1718,11 +1724,6 @@ html .filters-btn, html .view-switch button:not(.view-on) { background: var(--gl
   box-shadow: inset 16px 0 0 #e3d6ba, inset 18px 0 8px rgba(0, 0, 0, .18), inset -2px 0 0 rgba(255, 255, 255, .6), 0 20px 40px -20px rgba(40, 25, 20, .45);
 }
 .wb-cover-front svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wb-cover-hint {
-  position: absolute; top: calc(50% + var(--h) / 2 + 34px); left: 0; right: 0; text-align: center; transition: opacity .3s;
-  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8a6d3b;
-  animation: wb-blink 1.6s ease-in-out infinite;
-}
 .wb-cover-back {
   transform: rotateY(180deg); border-radius: 8px 2px 2px 8px; background: #f6f0e2;
   box-shadow: inset -18px 0 22px -16px rgba(0, 0, 0, .25);
@@ -1745,20 +1746,47 @@ html .filters-btn, html .view-switch button:not(.view-on) { background: var(--gl
 .wb-bookplate strong { font-family: var(--display); font-weight: 400; font-size: 26px; }
 .wb-bookplate span:last-child { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #6b6257; }
 
-@keyframes wb-drop { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
-@keyframes wb-blink { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-.wb-open .wb-cover-hint { opacity: 0; animation: none; }
+@keyframes wb-drop { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
 
-/* Телефон: книга не помещается разворотом — обложка уходит влево и исчезает, остаётся страница */
-@media (max-width: 760px) {
-  .wb-scene { --w: min(340px, 86vw); --h: min(480px, 122vw); }
-  .wb-open .wb-book { transform: none; }
+/* Приветствие слева (как у Superrbook): рукописные слова, крупный заголовок, кнопка */
+.wb-hero {
+  position: absolute; top: 50%; left: max(6vw, 40px); width: min(460px, 40vw); transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px; color: var(--ink);
+  transition: opacity .9s var(--ease), transform 1.2s var(--ease);
+  animation: wb-hero-in 1.1s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.wb-open .wb-hero { opacity: 0; transform: translate(-60px, -50%); pointer-events: none; }
+.wb-hand { font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; font-weight: 600; color: #e0692b; }
+.wb-dear { font-size: 26px; transform: rotate(-3deg); margin-bottom: -8px; }
+.wb-hero-title { font-family: var(--display); font-weight: 400; font-size: clamp(52px, 6.4vw, 92px) !important; line-height: .92; margin: 0; letter-spacing: -.01em; }
+.wb-hero-text { font-size: 19px; line-height: 1.5; margin: 6px 0 0; max-width: 380px; }
+.wb-accent { font-size: 28px; display: inline-block; transform: rotate(-4deg) translateY(-6px); line-height: 0; }
+.wb-dibs {
+  margin-top: 14px; padding: 12px 22px; border: 1.5px solid var(--ink); border-radius: 12px; background: transparent; color: var(--ink);
+  font-family: var(--display); font-size: 20px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.wb-dibs:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); background: rgba(255, 255, 255, .5); }
+.wb-dibs:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.wb-hero-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+@keyframes wb-hero-in { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+
+/* Телефон: приветствие сверху, книга под ним; при открытии приветствие исчезает, обложка уходит влево */
+@media (max-width: 900px) {
+  .wb-scene { --w: min(320px, 82vw); --h: min(450px, 115vw); overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 70px 20px 40px; }
+  .wb-hero { position: static; flex: none; transform: none; width: 100%; max-width: 420px; align-items: center; text-align: center; max-height: 600px; overflow: hidden; }
+  .wb-open .wb-hero { transform: translateY(-30px); max-height: 0; margin: 0; transition: opacity .6s, transform .8s, max-height 1.2s var(--ease); }
+  .wb-hero-title { font-size: 48px !important; }
+  .wb-hero-text { font-size: 16px; }
+  .wb-book { position: relative; left: auto; top: auto; margin: 36px auto 0; flex: none; transform: rotate(-4deg); }
+  .wb-scene:not(.wb-open) .wb-book:hover { transform: rotate(-2deg) translateY(-6px); }
+  .wb-open .wb-book { transform: none; margin-top: 0; transition: transform 1.2s var(--ease), margin 1.2s var(--ease); }
   .wb-open .wb-book::after { left: 4%; }
-  .wb-cover { transition: transform 1.4s cubic-bezier(.6, 0, .2, 1), opacity .5s 1s; }
-  .wb-open .wb-cover { opacity: 0; pointer-events: none; }
+  .wb-cover { transition: transform 2.6s var(--ease), opacity .8s; }
+  .wb-open .wb-cover { opacity: 0; pointer-events: none; transition-delay: .6s, 2.6s; }
+  .wb-open .wb-page-inner > *:nth-child(n) { transition-delay: 2.2s; }
   .wb-title { font-size: 34px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wb-book, .wb-cover, .wb-page-inner > * { transition: none !important; animation: none; }
-  .wb-cover-hint { animation: none; }
+  .wb-book, .wb-cover, .wb-page-inner > *, .wb-hero { transition: none !important; animation: none !important; }
 }

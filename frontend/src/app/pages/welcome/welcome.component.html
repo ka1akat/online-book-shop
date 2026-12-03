@@ -1,7 +1,19 @@
 <section class="wb-scene" [class.wb-open]="open()">
   <span class="sp-label wb-top">[ Online Book Shop ]</span>
 
-  <div class="wb-book" (click)="!open() && toggle()" [attr.aria-label]="language.tr('Open the book')" role="img">
+  <!-- Слева: приветствие, как на обложке журнала -->
+  <div class="wb-hero" [attr.aria-hidden]="open()">
+    <span class="wb-hand wb-dear">{{ language.tr('Dear reader,') }}</span>
+    <h1 class="wb-hero-title">{{ language.tr('meet') }}<br />Online Book Shop</h1>
+    <p class="wb-hero-text">
+      {{ language.tr("It's a bookshop that") }} <span class="wb-hand wb-accent">{{ language.tr('actually') }}</span>
+      {{ language.tr('feels like a library at home') }}
+    </p>
+    <button type="button" class="wb-dibs" (click)="openBook()">{{ language.tr('Open the book') }}</button>
+    <span class="wb-hero-note">{{ language.tr('Novels, fairy tales, fantasy and self-development books.') }}</span>
+  </div>
+
+  <div class="wb-book" (click)="openBook()" [attr.aria-label]="language.tr('Open the book')" role="img">
     <!-- Правая страница: приглашение -->
     <div class="wb-page wb-page-right">
       <div class="wb-page-inner" (click)="$event.stopPropagation()">
@@ -82,5 +94,4 @@
       </div>
     </div>
   </div>
-  <span class="wb-cover-hint">[ {{ language.tr('Click to open') }} ]</span>
 </section>
