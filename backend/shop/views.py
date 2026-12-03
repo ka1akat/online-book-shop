@@ -113,6 +113,9 @@ class LowStockView(ListAPIView):
 
 
 @api_view(["GET"])
+# DEF-04: without authentication_classes the project default ("no authentication") made
+# request.user anonymous for everyone, so the report answered 403 even to manager/admin.
+@authentication_classes([SessionAuthentication, BasicAuthentication])
 @permission_classes([IsWarehouseOrManager])
 def demand_report_view(request):
     """Return books ranked by the number of stock requests from customers."""
@@ -140,6 +143,9 @@ def demand_report_view(request):
 
 
 @api_view(["GET"])
+# DEF-04: without authentication_classes the project default ("no authentication") made
+# request.user anonymous for everyone, so the report answered 403 even to manager/admin.
+@authentication_classes([SessionAuthentication, BasicAuthentication])
 @permission_classes([IsManager])
 def monthly_sales_report_view(request):
     """Summarize paid book sales by category for a month (YYYY-MM)."""
