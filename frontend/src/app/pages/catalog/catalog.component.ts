@@ -28,6 +28,7 @@ function matches(text: string, query: string[]): boolean {
   host: {
     '(document:click)': 'closeSuggestionsOnOutsideClick($event)',
     '(document:keydown.escape)': 'filtersOpen.set(false)',
+    '(document:keydown)': 'shelfKeys($event)',
   },
 })
 export class CatalogComponent implements OnInit {
@@ -89,6 +90,20 @@ export class CatalogComponent implements OnInit {
     { value: '-price', key: 'catalog.highLow' },
     { value: '-rating', key: 'catalog.topRated' },
   ];
+
+  // ---------- Книжная полка ----------
+  view = signal<'shelf' | 'grid'>(this.savedView());
+  private shelfId = signal('');
+  // Выбранная книга на полке; если её нет среди найденных — первая книга
+  shelfBook = computed<Product | null>(() => {
+    const list = this.visibleProducts();
+    return list.find((p) => p.product_id === this.shelfId()) ?? list[0] ?? null;
+  });
+  // Бегущая строка над полкой: ряд названий повторяется дважды, чтобы прокрутка была бесконечной
+  shelfMarquee = computed(() => {
+    const row = this.visibleProducts();
+    return [...row, ...row].map((book, i) => ({ book, italic: i % 2 === 1, key: i }));
+  });
 
   // Все фильтры в одном объекте. Каждый раз, когда что-то меняется,
   // отправляем их в Django, и база возвращает уже отфильтрованный список.
@@ -224,6 +239,47 @@ export class CatalogComponent implements OnInit {
     const n = [...p.product_id].reduce((s, ch) => s * 31 + ch.charCodeAt(0), 7);
     return this.palette[n % this.palette.length];
   }
+
+  setView(view: 'shelf' | 'grid'): void {
+    this.view.set(view);
+    try { localStorage.setItem('bookshop_catalog_view', view); } catch { /* не запоминаем */ }
+  }
+
+  private savedView(): 'shelf' | 'grid' {
+    try { return localStorage.getItem('bookshop_catalog_view') === 'grid' ? 'grid' : 'shelf'; } catch { return 'shelf'; }
+  }
+
+  selectShelf(book: Product): void {
+    this.shelfId.set(book.product_id);
+    // Ждём, пока Angular нарисует обложку, и прокручиваем полку к ней
+    setTimeout(() => document.getElementById('shelf-' + book.product_id)
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 30);
+  }
+
+  moveShelf(step: number): void {
+    const list = this.visibleProducts();
+    const current = this.shelfBook();
+    if (!list.length || !current) return;
+    const i = list.findIndex((p) => p.product_id === current.product_id);
+    this.selectShelf(list[(i + step + list.length) % list.length]);
+  }
+
+  // Стрелки ← → листают полку (но не когда человек печатает в поле поиска или цены)
+  shelfKeys(event: KeyboardEvent): void {
+    if (this.view() !== 'shelf' || this.filtersOpen()) return;
+    const tag = (event.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); this.moveShelf(-1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); this.moveShelf(1); }
+  }
+
+  // У каждой книги свои толщина, высота и узор — но всегда одинаковые (считаются из её номера)
+  private hash(p: Product): number {
+    return [...p.product_id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) % 100003, 11);
+  }
+  spineWidth(p: Product): number { return 46 + (this.hash(p) % 5) * 7; }
+  spineHeight(p: Product): number { return 360 + (this.hash(p) % 7) * 14; }
+  pattern(p: Product): number { return this.hash(p) % 4; }
 
   canAdd(p: Product): boolean {
     return this.cart.quantityOf(p.product_id) < p.available;
