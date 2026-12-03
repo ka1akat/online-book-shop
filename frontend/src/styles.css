@@ -1457,3 +1457,39 @@ html:not(:has(.account)) .form input:focus, html:not(:has(.account)) .form texta
 /* Каталог: большой блок «Our books» заменён строкой [ FULL CATALOGUE ] … [ N BOOKS ] */
 .catalog-page .catalog-head { display: none; }
 html:not(:has(.account)) .filters-btn, html:not(:has(.account)) .view-switch button:not(.view-on) { background: var(--glass); }
+
+/* Главная: книга в корзине - [ − ] кол-во [ + ] */
+.sp-row-incart { cursor: default; }
+.sp-stepper { gap: 4px; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.sp-stepper button {
+  font: inherit; background: none; border: 0; color: var(--text); cursor: pointer;
+  padding: 4px 8px; border-radius: 999px; transition: background .2s;
+}
+.sp-stepper button:hover:not(:disabled) { background: rgba(255, 255, 255, .45); }
+:root[data-theme='dark'] .sp-stepper button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.sp-stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.sp-qty { min-width: 2ch; text-align: center; font-weight: 600; }
+.sp-praise-empty { color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; margin: 8px 0 0; }
+
+/* Главная: отзывы покупателей как карточки-комментарии */
+.sp-comments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+.sp-comment {
+  background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 18px 18px 18px 4px; padding: 20px 22px 22px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -18px rgba(30, 20, 40, .35);
+  display: flex; flex-direction: column; gap: 14px;
+}
+:root[data-theme='dark'] .sp-comment { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+.sp-comment-head { display: flex; align-items: center; gap: 12px; }
+.sp-avatar {
+  width: 42px; height: 42px; flex: none; border-radius: 50%; background: var(--av);
+  color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 15px; letter-spacing: .02em;
+}
+.sp-comment-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.sp-comment-who strong { font-size: 16px; }
+.sp-comment-sub { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sp-comment-stars { flex: none; }
+.sp-comment-text { margin: 0; font-size: 17px; line-height: 1.55; }
+.sp-comment-empty { color: var(--muted); font-style: italic; font-size: 15px; }
+@media (max-width: 760px) { .sp-comments { grid-template-columns: 1fr; } }

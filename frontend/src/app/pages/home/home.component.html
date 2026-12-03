@@ -98,16 +98,24 @@
               <span class="sp-row-right">{{ book.publication_year }}</span>
             </div>
           }
-          @if (book.available > 0) {
-            <button type="button" class="sp-row sp-row-buy" [disabled]="!canAdd(book)" (click)="cart.add(book)">
-              <span>
-                {{ language.text('home.addToCart') }}
-                @if (cart.quantityOf(book.product_id) > 0) {
-                  <em class="sp-in-cart">· {{ language.text('home.inCart') }}: {{ cart.quantityOf(book.product_id) }}</em>
-                }
-              </span>
+          @if (book.available > 0 && cart.quantityOf(book.product_id) === 0) {
+            <button type="button" class="sp-row sp-row-buy" (click)="cart.add(book)">
+              <span>{{ language.text('home.addToCart') }}</span>
               <span class="sp-row-right">{{ book.price | number: '1.0-0' }} ₸</span>
             </button>
+          } @else if (cart.quantityOf(book.product_id) > 0) {
+            <!-- Книга уже в корзине: [ − ] количество [ + ] -->
+            <div class="sp-row sp-row-incart">
+              <span>
+                {{ language.text('home.inCart') }}
+                <em class="sp-in-cart">· {{ book.price | number: '1.0-0' }} ₸</em>
+              </span>
+              <span class="sp-row-right sp-stepper">
+                <button type="button" (click)="removeOne(book)" [attr.aria-label]="language.text('home.removeOne')">[ − ]</button>
+                <span class="sp-qty">{{ cart.quantityOf(book.product_id) }}</span>
+                <button type="button" (click)="cart.add(book)" [disabled]="!canAdd(book)" [attr.aria-label]="language.text('home.addOne')">[ + ]</button>
+              </span>
+            </div>
           } @else {
             <a class="sp-row sp-row-out" [routerLink]="['/books', book.product_id]">
               <span>{{ language.text('home.notify') }} ↗</span>
@@ -121,23 +129,40 @@
     </div>
   }
 
-  <!-- [ PRAISE ]: настоящие отзывы о магазине -->
-  @if (reviews().length) {
+  <!-- [ PRAISE ]: отзывы покупателей о книге, которая сейчас показана -->
+  @if (current(); as book) {
     <section class="sp-praise">
       <div class="sp-bar">
-        <span class="sp-label">[ {{ language.text('home.praise') }} ]</span>
-        <a class="sp-label sp-link" routerLink="/shop-reviews">[ {{ language.text('home.allReviews') }} → ]</a>
+        <span class="sp-label">[ {{ language.text('home.praise') }} · {{ language.bookTitle(book.product_name) }} ]</span>
+        <a class="sp-label sp-link" [routerLink]="['/books', book.product_id]">[ {{ language.text('home.allReviews') }} → ]</a>
       </div>
-      <div class="sp-praise-grid">
-        @for (r of reviews(); track r.review_id) {
-          <figure class="sp-quote">
-            <span class="sp-quote-mark" aria-hidden="true">“</span>
-            <figcaption class="sp-quote-name">{{ r.customer_name }}</figcaption>
-            <blockquote>{{ r.comment }}</blockquote>
-            <span class="sp-label sp-quote-meta">{{ '★'.repeat(r.rating) }} · {{ r.created_at | date: 'd MMM y' : undefined : language.dateLocale() }}</span>
-          </figure>
-        }
-      </div>
+      @if (reviews().length) {
+        <div class="sp-comments">
+          @for (r of reviews(); track r.review_id) {
+            <!-- Карточка-комментарий: аватар, имя, звёзды, дата, текст -->
+            <article class="sp-comment">
+              <header class="sp-comment-head">
+                <span class="sp-avatar" [style.--av]="avatarColor(r.customer_name)" aria-hidden="true">{{ initials(r.customer_name) }}</span>
+                <div class="sp-comment-who">
+                  <strong>{{ r.customer_name }}</strong>
+                  <span class="sp-comment-sub">{{ language.text('home.reader') }} · {{ r.created_at | date: 'd MMM y' : undefined : language.dateLocale() }}</span>
+                </div>
+                <app-stars class="sp-comment-stars" [rating]="r.rating" />
+              </header>
+              @if (r.comment.trim()) {
+                <p class="sp-comment-text">{{ r.comment }}</p>
+              } @else {
+                <p class="sp-comment-text sp-comment-empty">{{ language.text('home.onlyRating') }}</p>
+              }
+            </article>
+          }
+        </div>
+      } @else if (reviewsLoaded()) {
+        <p class="sp-praise-empty">
+          {{ language.text('home.noBookReviews') }}
+          <a class="sp-label sp-link" [routerLink]="['/books', book.product_id]">[ {{ language.text('home.writeReview') }} → ]</a>
+        </p>
+      }
     </section>
   }
 
