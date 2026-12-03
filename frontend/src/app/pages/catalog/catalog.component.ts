@@ -25,7 +25,10 @@ function matches(text: string, query: string[]): boolean {
   selector: 'app-catalog',
   imports: [DecimalPipe, FormsModule, NgTemplateOutlet, RouterLink, StarsComponent],
   templateUrl: './catalog.component.html',
-  host: { '(document:click)': 'closeSuggestionsOnOutsideClick($event)' },
+  host: {
+    '(document:click)': 'closeSuggestionsOnOutsideClick($event)',
+    '(document:keydown.escape)': 'filtersOpen.set(false)',
+  },
 })
 export class CatalogComponent implements OnInit {
   private api = inject(ApiService);
@@ -77,17 +80,15 @@ export class CatalogComponent implements OnInit {
 
   categories = signal<Category[]>([]);
 
-  // Top rating: 3 лучшие книги по средней оценке (GET /api/products/top-rated/?limit=3)
-  podium = signal<Product[]>([]);
-  // Порядок на подиуме слева направо: #2, #1, #3 — первое место в центре и выше
-  podiumOrder = computed(() => {
-    const [first, second, third] = this.podium();
-    return [
-      second && { rank: 2, book: second },
-      first && { rank: 1, book: first },
-      third && { rank: 3, book: third },
-    ].filter((place): place is { rank: number; book: Product } => !!place);
-  });
+  // Панель фильтров (кнопка [ FILTERS ]): категории, цена, рейтинг и сортировка в одном месте
+  filtersOpen = signal(false);
+  ratingOptions: (number | null)[] = [null, 4, 3, 2];
+  orderingOptions: { value: ProductFilters['ordering']; key: string }[] = [
+    { value: '', key: 'catalog.default' },
+    { value: 'price', key: 'catalog.lowHigh' },
+    { value: '-price', key: 'catalog.highLow' },
+    { value: '-rating', key: 'catalog.topRated' },
+  ];
 
   // Все фильтры в одном объекте. Каждый раз, когда что-то меняется,
   // отправляем их в Django, и база возвращает уже отфильтрованный список.
@@ -105,14 +106,6 @@ export class CatalogComponent implements OnInit {
   ngOnInit(): void {
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items) });
     this.load();
-    this.loadPodium();
-  }
-
-  loadPodium(): void {
-    this.api.getTopRated(3, this.filters.category_id).subscribe({
-      next: (list) => this.podium.set(list),
-      error: () => this.podium.set([]),
-    });
   }
 
   load(): void {
@@ -135,7 +128,6 @@ export class CatalogComponent implements OnInit {
     if (this.filters.category_id === categoryId) return;
     this.filters.category_id = categoryId;
     this.load();
-    this.loadPodium(); // подиум показывает лучших в выбранной категории
   }
 
   updateSearch(value: string): void {
@@ -182,6 +174,45 @@ export class CatalogComponent implements OnInit {
   resetFilters(): void {
     this.filters = { ...this.filters, min_price: null, max_price: null, min_rating: null, ordering: '' };
     this.load();
+  }
+
+  // Сколько фильтров включено — это число видно на кнопке [ FILTERS · 2 ]
+  activeCount(): number {
+    const f = this.filters;
+    return [f.category_id !== null, f.min_price !== null || f.max_price !== null, f.min_rating !== null, f.ordering !== '']
+      .filter(Boolean).length;
+  }
+
+  setRating(value: number | null): void {
+    this.filters.min_rating = value;
+    this.load();
+  }
+
+  setOrdering(value: ProductFilters['ordering']): void {
+    this.filters.ordering = value;
+    this.load();
+  }
+
+  clearPrice(): void {
+    this.filters.min_price = null;
+    this.filters.max_price = null;
+    this.load();
+  }
+
+  resetAll(): void {
+    this.clearSearch();
+    this.filters = { category_id: null, min_price: null, max_price: null, min_rating: null, ordering: '' };
+    this.load();
+  }
+
+  categoryLabel(): string {
+    const category = this.categories().find((c) => c.category_id === this.filters.category_id);
+    return category ? this.language.category(category.category_name) : '';
+  }
+
+  orderingLabel(): string {
+    const option = this.orderingOptions.find((o) => o.value === this.filters.ordering);
+    return option ? this.language.text(option.key) : '';
   }
 
   hasExtraFilters(): boolean {

@@ -3,7 +3,17 @@
     <span class="brand-mark">B</span>
     Online Book Shop
   </a>
-  <nav>
+  <button
+    type="button"
+    class="menu-toggle"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="main-nav"
+    [attr.aria-label]="language.text('nav.menu')"
+    (click)="toggleMenu()"
+  >
+    {{ menuOpen() ? '✕' : '☰' }}
+  </button>
+  <nav id="main-nav" [class.nav-open]="menuOpen()">
     <a routerLink="/catalog" routerLinkActive="active">{{ language.text('nav.catalog') }}</a>
     <a routerLink="/shop-reviews" routerLinkActive="active">{{ language.text('nav.reviews') }}</a>
     <a routerLink="/about" routerLinkActive="active">{{ language.text('nav.about') }}</a>
@@ -25,6 +35,19 @@
       </a>
       <a routerLink="/login" routerLinkActive="active">{{ language.text('nav.login') }}</a>
     }
+    <!-- Светлая / тёмная тема -->
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="theme.toggle()"
+      [attr.aria-pressed]="theme.current() === 'dark'"
+      [attr.aria-label]="language.text(theme.current() === 'dark' ? 'nav.lightMode' : 'nav.darkMode')"
+      [title]="language.text(theme.current() === 'dark' ? 'nav.lightMode' : 'nav.darkMode')"
+    >
+      <span aria-hidden="true">{{ theme.current() === 'dark' ? '☀️' : '🌙' }}</span>
+      <!-- Подпись видна только в мобильном меню -->
+      <span class="theme-toggle-label">{{ language.text(theme.current() === 'dark' ? 'nav.lightMode' : 'nav.darkMode') }}</span>
+    </button>
     <label class="language-picker">
       <span class="visually-hidden">{{ language.text('nav.language') }}</span>
       <select [value]="language.current()" (change)="language.setLanguage($any($event.target).value)" [attr.aria-label]="language.text('nav.language')">
