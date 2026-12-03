@@ -34,7 +34,3 @@ export const welcomeGuard: CanActivateFn = () => {
   if (inject(AuthService).user() || welcomeSeen()) return true;
   return inject(Router).createUrlTree(['/welcome']);
 };
-
-// Сама страница /welcome: вошедшему она не нужна
-export const guestOnly: CanActivateFn = () =>
-  inject(AuthService).user() ? inject(Router).createUrlTree(['/']) : true;

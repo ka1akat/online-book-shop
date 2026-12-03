@@ -1,5 +1,6 @@
 <header class="topbar">
-  <a class="brand" routerLink="/">
+  <!-- Логотип ведёт на самую первую страницу — книгу-приглашение -->
+  <a class="brand" routerLink="/welcome">
     <span class="brand-mark">B</span>
     Online Book Shop
   </a>
@@ -14,6 +15,7 @@
     {{ menuOpen() ? '✕' : '☰' }}
   </button>
   <nav id="main-nav" [class.nav-open]="menuOpen()">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ language.text('nav.topRated') }}</a>
     <a routerLink="/catalog" routerLinkActive="active">{{ language.text('nav.catalog') }}</a>
     <a routerLink="/shop-reviews" routerLinkActive="active">{{ language.text('nav.reviews') }}</a>
     <a routerLink="/about" routerLinkActive="active">{{ language.text('nav.about') }}</a>

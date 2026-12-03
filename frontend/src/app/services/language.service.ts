@@ -11,7 +11,7 @@ export type ShopLanguage = 'en' | 'ru' | 'kk';
 
 const translations: Record<ShopLanguage, Record<string, string>> = {
   en: {
-    'nav.catalog': 'Catalog', 'nav.reviews': 'Shop reviews', 'nav.about': 'About us', 'nav.cart': 'Cart', 'nav.login': 'Log in', 'nav.language': 'Language', 'nav.menu': 'Menu', 'nav.darkMode': 'Dark mode', 'nav.lightMode': 'Light mode',
+    'nav.topRated': 'Top rated', 'nav.catalog': 'Catalog', 'nav.reviews': 'Shop reviews', 'nav.about': 'About us', 'nav.cart': 'Cart', 'nav.login': 'Log in', 'nav.language': 'Language', 'nav.menu': 'Menu', 'nav.darkMode': 'Dark mode', 'nav.lightMode': 'Light mode',
     'home.title': 'What book are you looking for?', 'home.description': 'Novels, fairy tales, fantasy and self-development books. Browse the catalog and order online.', 'home.signup': 'Sign up', 'home.browse': 'Browse catalog',
     'catalog.title': 'Our books', 'catalog.subtitle': 'Browse by category and find your next book', 'catalog.all': 'All',
     'catalog.priceFrom': 'Price from, ₸', 'catalog.priceTo': 'Price to, ₸', 'catalog.any': 'Any', 'catalog.rating': 'Rating', 'catalog.anyRating': 'Any rating',
@@ -24,7 +24,7 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.filters': 'Filters', 'catalog.shelf': 'Shelf', 'catalog.fullCatalogue': 'Full catalogue', 'catalog.grid': 'Grid', 'catalog.view': 'Catalog view', 'catalog.addToCart': 'Add to cart', 'catalog.removeFromCart': 'Remove from cart', 'catalog.openBook': 'Open book', 'catalog.close': 'Close', 'catalog.show': 'Show', 'catalog.books': 'books', 'catalog.categoryLabel': 'Category', 'catalog.price': 'Price, ₸',
   },
   ru: {
-    'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык', 'nav.menu': 'Меню', 'nav.darkMode': 'Тёмная тема', 'nav.lightMode': 'Светлая тема',
+    'nav.topRated': 'Топ книг', 'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык', 'nav.menu': 'Меню', 'nav.darkMode': 'Тёмная тема', 'nav.lightMode': 'Светлая тема',
     'home.title': 'Какую книгу вы ищете?', 'home.description': 'Романы, сказки, фантастика и книги по саморазвитию. Смотрите каталог и заказывайте онлайн.', 'home.signup': 'Регистрация', 'home.browse': 'Открыть каталог',
     'catalog.title': 'Наши книги', 'catalog.subtitle': 'Выберите категорию и найдите следующую книгу', 'catalog.all': 'Все',
     'catalog.priceFrom': 'Цена от, ₸', 'catalog.priceTo': 'Цена до, ₸', 'catalog.any': 'любая', 'catalog.rating': 'Рейтинг', 'catalog.anyRating': 'Любой рейтинг',
@@ -37,7 +37,7 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.filters': 'Фильтры', 'catalog.shelf': 'Полка', 'catalog.fullCatalogue': 'Весь каталог', 'catalog.grid': 'Сетка', 'catalog.view': 'Вид каталога', 'catalog.addToCart': 'В корзину', 'catalog.removeFromCart': 'Убрать из корзины', 'catalog.openBook': 'Открыть книгу', 'catalog.close': 'Закрыть', 'catalog.show': 'Показать', 'catalog.books': 'книг', 'catalog.categoryLabel': 'Категория', 'catalog.price': 'Цена, ₸',
   },
   kk: {
-    'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
+    'nav.topRated': 'Үздік кітаптар', 'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
     'home.title': 'Қандай кітап іздеп жүрсіз?', 'home.description': 'Романдар, ертегілер, қиял-ғажайып және өзін-өзі дамыту кітаптары. Каталогты қарап, онлайн тапсырыс беріңіз.', 'home.signup': 'Тіркелу', 'home.browse': 'Каталогты ашу',
     'catalog.title': 'Біздің кітаптар', 'catalog.subtitle': 'Санатты таңдап, келесі кітабыңызды табыңыз', 'catalog.all': 'Барлығы',
     'catalog.priceFrom': 'Бағасы, бастап ₸', 'catalog.priceTo': 'Бағасы, дейін ₸', 'catalog.any': 'кез келген', 'catalog.rating': 'Рейтингі', 'catalog.anyRating': 'Кез келген рейтинг',
@@ -352,7 +352,8 @@ Object.assign(phrases.ru, {
   'In cart': 'В корзине', 'My': 'Моя', 'Hello, reader!': 'Здравствуйте, читатель!', 'Welcome to': 'Добро пожаловать в',
   'Log in or sign up to save books, follow your orders and get books picked for you.': 'Войдите или зарегистрируйтесь, чтобы сохранять книги, следить за заказами и получать подборки для вас.',
   'Log in': 'Войти', 'Sign up': 'Регистрация', 'Continue as guest': 'Продолжить как гость', 'Click to open': 'Нажмите, чтобы открыть', 'Open the book': 'Открыть книгу',
-  'Dear reader,': 'Дорогой читатель,', 'meet': 'знакомьтесь:', "It's a bookshop that": 'Это книжный магазин, который',
+  'Dear reader,': 'Дорогой читатель,', 'Welcome back!': 'С возвращением!', 'Hello,': 'Привет,', 'Top rated': 'Топ книг',
+  'Your shelf, your orders and books picked for you are waiting.': 'Ваша полка, заказы и подборка книг уже ждут вас.', 'Catalog': 'Каталог', 'meet': 'знакомьтесь:', "It's a bookshop that": 'Это книжный магазин, который',
   'actually': 'правда', 'feels like a library at home': 'похож на домашнюю библиотеку', 'Change photo': 'Изменить фото', 'Add photo': 'Добавить фото', 'Remove': 'Удалить',
   'Please choose an image file.': 'Выберите файл с картинкой.', 'Could not read the photo.': 'Не удалось открыть фото.',
   'Could not save the photo. Try again.': 'Не удалось сохранить фото. Попробуйте ещё раз.',
@@ -365,7 +366,8 @@ Object.assign(phrases.kk, {
   'In cart': 'Себетте', 'My': 'Менің', 'Hello, reader!': 'Сәлем, оқырман!', 'Welcome to': 'Қош келдіңіз:',
   'Log in or sign up to save books, follow your orders and get books picked for you.': 'Кітаптарды сақтау, тапсырыстарды бақылау және сізге арналған іріктемелер алу үшін кіріңіз немесе тіркеліңіз.',
   'Log in': 'Кіру', 'Sign up': 'Тіркелу', 'Continue as guest': 'Қонақ ретінде жалғастыру', 'Click to open': 'Ашу үшін басыңыз', 'Open the book': 'Кітапты ашу',
-  'Dear reader,': 'Құрметті оқырман,', 'meet': 'танысыңыз:', "It's a bookshop that": 'Бұл кітап дүкені',
+  'Dear reader,': 'Құрметті оқырман,', 'Welcome back!': 'Қайта қош келдіңіз!', 'Hello,': 'Сәлем,', 'Top rated': 'Үздік кітаптар',
+  'Your shelf, your orders and books picked for you are waiting.': 'Сөреңіз, тапсырыстарыңыз және сізге арналған кітаптар күтіп тұр.', 'Catalog': 'Каталог', 'meet': 'танысыңыз:', "It's a bookshop that": 'Бұл кітап дүкені',
   'actually': 'шынымен', 'feels like a library at home': 'үйдегі кітапханаға ұқсайды', 'Change photo': 'Фотоны өзгерту', 'Add photo': 'Фото қосу', 'Remove': 'Жою',
   'Please choose an image file.': 'Сурет файлын таңдаңыз.', 'Could not read the photo.': 'Фотоны ашу мүмкін болмады.',
   'Could not save the photo. Try again.': 'Фотоны сақтау мүмкін болмады. Қайта көріңіз.',
