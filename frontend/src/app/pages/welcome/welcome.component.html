@@ -26,14 +26,26 @@
             <ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(144)"/><ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(216)"/>
             <ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(288)"/><circle r="3" fill="#e7c36b"/></g>
         </svg>
-        <span class="wb-hello">{{ language.tr('Hello, reader!') }}</span>
-        <h1 class="wb-title">{{ language.tr('Welcome to') }}<br />Online Book Shop</h1>
-        <p class="wb-text">{{ language.tr('Log in or sign up to save books, follow your orders and get books picked for you.') }}</p>
-        <div class="wb-actions">
-          <button type="button" class="btn" (click)="go('/login')">{{ language.tr('Log in') }}</button>
-          <button type="button" class="btn btn-secondary" (click)="go('/register')">{{ language.tr('Sign up') }}</button>
-        </div>
-        <button type="button" class="wb-guest" (click)="go('/')">[ {{ language.tr('Continue as guest') }} → ]</button>
+        @if (auth.user(); as user) {
+          <!-- Уже вошёл: приветствие и дорога в магазин -->
+          <span class="wb-hello">{{ language.tr('Welcome back!') }}</span>
+          <h1 class="wb-title">{{ language.tr('Hello,') }}<br />{{ firstName(user.full_name) }}</h1>
+          <p class="wb-text">{{ language.tr('Your shelf, your orders and books picked for you are waiting.') }}</p>
+          <div class="wb-actions">
+            <button type="button" class="btn" (click)="go('/')">{{ language.tr('Top rated') }}</button>
+            <button type="button" class="btn btn-secondary" (click)="go('/account')">{{ language.tr('My account') }}</button>
+          </div>
+          <button type="button" class="wb-guest" (click)="go('/catalog')">[ {{ language.tr('Catalog') }} → ]</button>
+        } @else {
+          <span class="wb-hello">{{ language.tr('Hello, reader!') }}</span>
+          <h1 class="wb-title">{{ language.tr('Welcome to') }}<br />Online Book Shop</h1>
+          <p class="wb-text">{{ language.tr('Log in or sign up to save books, follow your orders and get books picked for you.') }}</p>
+          <div class="wb-actions">
+            <button type="button" class="btn" (click)="go('/login')">{{ language.tr('Log in') }}</button>
+            <button type="button" class="btn btn-secondary" (click)="go('/register')">{{ language.tr('Sign up') }}</button>
+          </div>
+          <button type="button" class="wb-guest" (click)="go('/')">[ {{ language.tr('Continue as guest') }} → ]</button>
+        }
       </div>
     </div>
 
