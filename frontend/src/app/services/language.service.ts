@@ -18,6 +18,10 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.andUp': 'and up', 'catalog.sort': 'Sort by', 'catalog.default': 'Default', 'catalog.lowHigh': 'Price: low to high', 'catalog.highLow': 'Price: high to low',
     'catalog.topRated': 'Top rated', 'catalog.reset': 'Reset', 'catalog.reviews': 'reviews', 'catalog.noReviews': 'No reviews yet', 'catalog.outOfStock': 'Out of stock', 'catalog.inStock': 'in stock', 'catalog.only': 'Only', 'catalog.left': 'left',
     'catalog.noMatch': 'No books match these filters.', 'catalog.byReviews': "by our customers' reviews",
+    'home.topLabel': 'Top rated by our readers', 'home.toCatalog': 'Catalog', 'home.newHere': 'New here? Sign up', 'home.by': 'by', 'home.descriptionLabel': 'Description',
+    'home.rating': 'Rating', 'home.category': 'Category', 'home.year': 'Year', 'home.addToCart': 'Paperback - add to cart', 'home.inCart': 'In cart', 'home.notify': 'Out of stock - notify me',
+    'home.open': 'Open book', 'home.praise': 'Praise', 'home.switch': 'Switch books', 'home.allReviews': 'All shop reviews', 'home.noDescription': 'One of the best rated books in our shop.',
+    'catalog.filters': 'Filters', 'catalog.close': 'Close', 'catalog.show': 'Show', 'catalog.books': 'books', 'catalog.categoryLabel': 'Category', 'catalog.price': 'Price, ₸',
   },
   ru: {
     'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык', 'nav.menu': 'Меню', 'nav.darkMode': 'Тёмная тема', 'nav.lightMode': 'Светлая тема',
@@ -27,6 +31,10 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.andUp': 'и выше', 'catalog.sort': 'Сортировка', 'catalog.default': 'По умолчанию', 'catalog.lowHigh': 'Сначала дешевле', 'catalog.highLow': 'Сначала дороже',
     'catalog.topRated': 'Лучший рейтинг', 'catalog.reset': 'Сбросить', 'catalog.reviews': 'отзывов', 'catalog.noReviews': 'Пока нет отзывов', 'catalog.outOfStock': 'Нет в наличии', 'catalog.inStock': 'в наличии', 'catalog.only': 'Остаток', 'catalog.left': '',
     'catalog.noMatch': 'По этим фильтрам книги не найдены.', 'catalog.byReviews': 'по отзывам покупателей',
+    'home.topLabel': 'Лучшие по оценкам читателей', 'home.toCatalog': 'Каталог', 'home.newHere': 'Впервые здесь? Регистрация', 'home.by': '', 'home.descriptionLabel': 'Описание',
+    'home.rating': 'Рейтинг', 'home.category': 'Категория', 'home.year': 'Год', 'home.addToCart': 'Книга - в корзину', 'home.inCart': 'В корзине', 'home.notify': 'Нет в наличии - сообщить',
+    'home.open': 'Открыть книгу', 'home.praise': 'Отзывы', 'home.switch': 'Листать книги', 'home.allReviews': 'Все отзывы о магазине', 'home.noDescription': 'Одна из лучших по оценкам книг нашего магазина.',
+    'catalog.filters': 'Фильтры', 'catalog.close': 'Закрыть', 'catalog.show': 'Показать', 'catalog.books': 'книг', 'catalog.categoryLabel': 'Категория', 'catalog.price': 'Цена, ₸',
   },
   kk: {
     'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
@@ -36,6 +44,10 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.andUp': 'және жоғары', 'catalog.sort': 'Сұрыптау', 'catalog.default': 'Әдепкі бойынша', 'catalog.lowHigh': 'Бағасы: арзандан қымбатқа', 'catalog.highLow': 'Бағасы: қымбаттан арзанға',
     'catalog.topRated': 'Үздік рейтинг', 'catalog.reset': 'Тазарту', 'catalog.reviews': 'пікір', 'catalog.noReviews': 'Әзірге пікір жоқ', 'catalog.outOfStock': 'Қоймада жоқ', 'catalog.inStock': 'қоймада бар', 'catalog.only': 'Қалды', 'catalog.left': '',
     'catalog.noMatch': 'Бұл сүзгілер бойынша кітап табылмады.', 'catalog.byReviews': 'оқырмандардың пікірлері бойынша',
+    'home.topLabel': 'Оқырмандар бағасы бойынша үздік', 'home.toCatalog': 'Каталог', 'home.newHere': 'Алғаш келдіңіз бе? Тіркелу', 'home.by': '', 'home.descriptionLabel': 'Сипаттама',
+    'home.rating': 'Рейтинг', 'home.category': 'Санат', 'home.year': 'Жылы', 'home.addToCart': 'Кітап - себетке', 'home.inCart': 'Себетте', 'home.notify': 'Қоймада жоқ - хабарлау',
+    'home.open': 'Кітапты ашу', 'home.praise': 'Пікірлер', 'home.switch': 'Кітаптарды ауыстыру', 'home.allReviews': 'Дүкен туралы барлық пікірлер', 'home.noDescription': 'Дүкеніміздегі ең жоғары бағаланған кітаптардың бірі.',
+    'catalog.filters': 'Сүзгілер', 'catalog.close': 'Жабу', 'catalog.show': 'Көрсету', 'catalog.books': 'кітап', 'catalog.categoryLabel': 'Санат', 'catalog.price': 'Бағасы, ₸',
   },
 };
 

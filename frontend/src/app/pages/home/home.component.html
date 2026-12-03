@@ -1,14 +1,148 @@
-<section class="hero">
-    <div class="hero-left">
-      <h1>{{ language.text('home.title') }}</h1>
-      <p>{{ language.text('home.description') }}</p>
-      <div class="hero-actions">
-        <a class="btn hero-btn-dark" routerLink="/register">{{ language.text('home.signup') }}</a>
-        <a class="btn btn-secondary hero-btn-light" routerLink="/catalog">{{ language.text('home.browse') }}</a>
+<section class="sp-home">
+  <!-- Верхняя строка с подписями в квадратных скобках -->
+  <div class="sp-bar">
+    <span class="sp-label">[ {{ language.text('home.topLabel') }} ]</span>
+    <span class="sp-bar-links">
+      @if (!auth.user()) {
+        <a class="sp-label sp-link" routerLink="/register">[ {{ language.text('home.newHere') }} → ]</a>
+      }
+      <a class="sp-label sp-link" routerLink="/catalog">[ {{ language.text('home.toCatalog') }} → ]</a>
+    </span>
+  </div>
+
+  <!-- Бегущая строка с названиями книг: клик выбирает книгу -->
+  @if (marquee().length) {
+    <div class="sp-marquee" [attr.aria-label]="language.text('home.switch')">
+      <div class="sp-marquee-track">
+        @for (item of marquee(); track item.key) {
+          <button
+            type="button"
+            class="sp-marquee-item"
+            [class.sp-italic]="item.italic"
+            [class.sp-active]="current()?.product_id === item.book.product_id"
+            (click)="select(item.rank - 1)"
+          >
+            <span class="sp-marquee-title">{{ language.bookTitle(item.book.product_name) }}</span>
+            <sup>(#{{ item.rank }})</sup>
+          </button>
+        }
       </div>
     </div>
-  
-    <div class="hero-right">
-        <img class="hero-image" src="/hero.png" [alt]="language.tr('Girl reading a book on a stack of books')" />
+  }
+
+  @if (current(); as book) {
+    <div class="sp-stage">
+      <!-- Слева: 3D-книга на «живописном» фоне. Книга поворачивается за мышкой -->
+      <div class="sp-visual" (mousemove)="tilt($event)" (mouseleave)="resetTilt()">
+        @for (b of [book]; track b.product_id) {
+          <a
+            class="sp-book"
+            [routerLink]="['/books', b.product_id]"
+            [style.--cover]="coverColor(b)"
+            [style.--rx.deg]="tiltX()"
+            [style.--ry.deg]="tiltY()"
+            [attr.aria-label]="language.bookTitle(b.product_name)"
+          >
+            <div class="sp-book-3d">
+              <div class="sp-book-front">
+                <span class="sp-book-seal">#{{ index() + 1 }}</span>
+                <span class="sp-book-name">{{ language.bookTitle(b.product_name) }}</span>
+                <span class="sp-book-author">{{ language.authorName(b.author) }}</span>
+              </div>
+              <div class="sp-book-spine"><span>{{ language.bookTitle(b.product_name) }}</span></div>
+              <div class="sp-book-pages"></div>
+            </div>
+          </a>
+        }
+
+        <!-- Панель листания, как у Stripe Press: [←] 1 / 3 [→] -->
+        <div class="sp-toolbar">
+          <button type="button" (click)="prev()" [attr.aria-label]="language.text('home.switch')">[ ← ]</button>
+          <span>{{ index() + 1 }} / {{ books().length }}</span>
+          <button type="button" (click)="next()" [attr.aria-label]="language.text('home.switch')">[ → ]</button>
+          <a [routerLink]="['/books', book.product_id]">[ {{ language.text('home.open') }} ]</a>
+        </div>
+      </div>
+
+      <!-- Справа: название, автор, описание и строки с покупкой -->
+      <aside class="sp-info">
+        <h1 class="sp-title">{{ language.bookTitle(book.product_name) }}</h1>
+        <p class="sp-author">+ {{ language.text('home.by') }} {{ language.authorName(book.author) }} +</p>
+
+        <div class="sp-section">
+          <span class="sp-label">[ {{ language.text('home.descriptionLabel') }} ]</span>
+          <p class="sp-description">
+            {{ book.description ? language.tr(book.description) : language.text('home.noDescription') }}
+          </p>
+        </div>
+
+        <div class="sp-rows">
+          <a class="sp-row" [routerLink]="['/books', book.product_id]">
+            <span>{{ language.text('home.rating') }}</span>
+            <span class="sp-row-right">
+              <app-stars [rating]="book.avg_rating" />
+              @if (book.review_count > 0) {
+                {{ book.avg_rating | number: '1.1-1' }} · {{ book.review_count }} {{ language.reviewsWord(book.review_count) }}
+              } @else {
+                {{ language.text('catalog.noReviews') }}
+              }
+            </span>
+          </a>
+          <div class="sp-row">
+            <span>{{ language.text('home.category') }}</span>
+            <span class="sp-row-right">{{ language.category(book.category_name) }}</span>
+          </div>
+          @if (book.publication_year) {
+            <div class="sp-row">
+              <span>{{ language.text('home.year') }}</span>
+              <span class="sp-row-right">{{ book.publication_year }}</span>
+            </div>
+          }
+          @if (book.available > 0) {
+            <button type="button" class="sp-row sp-row-buy" [disabled]="!canAdd(book)" (click)="cart.add(book)">
+              <span>
+                {{ language.text('home.addToCart') }}
+                @if (cart.quantityOf(book.product_id) > 0) {
+                  <em class="sp-in-cart">· {{ language.text('home.inCart') }}: {{ cart.quantityOf(book.product_id) }}</em>
+                }
+              </span>
+              <span class="sp-row-right">{{ book.price | number: '1.0-0' }} ₸</span>
+            </button>
+          } @else {
+            <a class="sp-row sp-row-out" [routerLink]="['/books', book.product_id]">
+              <span>{{ language.text('home.notify') }} ↗</span>
+              <span class="sp-row-right"><em>{{ language.text('catalog.outOfStock') }}</em> {{ book.price | number: '1.0-0' }} ₸</span>
+            </a>
+          }
+        </div>
+
+        <a class="sp-pill" [routerLink]="['/books', book.product_id]">+ {{ language.text('home.open') }} +</a>
+      </aside>
     </div>
-  </section>
+  }
+
+  <!-- [ PRAISE ]: настоящие отзывы о магазине -->
+  @if (reviews().length) {
+    <section class="sp-praise">
+      <div class="sp-bar">
+        <span class="sp-label">[ {{ language.text('home.praise') }} ]</span>
+        <a class="sp-label sp-link" routerLink="/shop-reviews">[ {{ language.text('home.allReviews') }} → ]</a>
+      </div>
+      <div class="sp-praise-grid">
+        @for (r of reviews(); track r.review_id) {
+          <figure class="sp-quote">
+            <span class="sp-quote-mark" aria-hidden="true">“</span>
+            <figcaption class="sp-quote-name">{{ r.customer_name }}</figcaption>
+            <blockquote>{{ r.comment }}</blockquote>
+            <span class="sp-label sp-quote-meta">{{ '★'.repeat(r.rating) }} · {{ r.created_at | date: 'd MMM y' : undefined : language.dateLocale() }}</span>
+          </figure>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Как у Stripe Press: внизу слева название текущей книги -->
+  @if (current(); as book) {
+    <div class="sp-now sp-label">[▸] {{ language.bookTitle(book.product_name) }}</div>
+  }
+</section>
