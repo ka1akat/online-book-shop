@@ -349,14 +349,18 @@ Object.assign(phrases.kk, CATALOG_PHRASES.kk);
 // Личный кабинет в виде книги (оглавление и полки)
 Object.assign(phrases.ru, {
   'Contents': 'Оглавление', 'Chapter': 'Глава', 'Open': 'Открыть', 'Bought': 'Купленные', 'Waiting list': 'Лист ожидания',
-  'In cart': 'В корзине', 'My': 'Моя',
+  'In cart': 'В корзине', 'My': 'Моя', 'Change photo': 'Изменить фото', 'Add photo': 'Добавить фото', 'Remove': 'Удалить',
+  'Please choose an image file.': 'Выберите файл с картинкой.', 'Could not read the photo.': 'Не удалось открыть фото.',
+  'Could not save the photo. Try again.': 'Не удалось сохранить фото. Попробуйте ещё раз.',
   'No saved books yet - find one in the catalog →': 'Сохранённых книг пока нет - найдите в каталоге →',
   'No paid orders yet - your books will stand here →': 'Оплаченных заказов пока нет - ваши книги будут стоять здесь →',
   'Not waiting for any book →': 'Вы не ждёте ни одну книгу →', 'The cart is empty →': 'Корзина пуста →',
 });
 Object.assign(phrases.kk, {
   'Contents': 'Мазмұны', 'Chapter': 'Тарау', 'Open': 'Ашу', 'Bought': 'Сатып алынған', 'Waiting list': 'Күту тізімі',
-  'In cart': 'Себетте', 'My': 'Менің',
+  'In cart': 'Себетте', 'My': 'Менің', 'Change photo': 'Фотоны өзгерту', 'Add photo': 'Фото қосу', 'Remove': 'Жою',
+  'Please choose an image file.': 'Сурет файлын таңдаңыз.', 'Could not read the photo.': 'Фотоны ашу мүмкін болмады.',
+  'Could not save the photo. Try again.': 'Фотоны сақтау мүмкін болмады. Қайта көріңіз.',
   'No saved books yet - find one in the catalog →': 'Сақталған кітап әзірге жоқ - каталогтан табыңыз →',
   'No paid orders yet - your books will stand here →': 'Төленген тапсырыс әзірге жоқ - кітаптарыңыз осында тұрады →',
   'Not waiting for any book →': 'Ешбір кітапты күтпейсіз →', 'The cart is empty →': 'Себет бос →',

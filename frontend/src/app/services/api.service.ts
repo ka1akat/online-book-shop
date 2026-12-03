@@ -207,6 +207,22 @@ export class ApiService {
 
   // ---------- Wishlist (избранное) ----------
 
+  // Фото покупателя в кабинете (data URL или пустая строка)
+  getAvatar(token: string): Observable<{ avatar: string }> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.get<{ avatar: string }>(`${API}/account/avatar/`, { headers });
+  }
+
+  saveAvatar(avatar: string, token: string): Observable<{ avatar: string }> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.put<{ avatar: string }>(`${API}/account/avatar/`, { avatar }, { headers });
+  }
+
+  deleteAvatar(token: string): Observable<{ avatar: string }> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.delete<{ avatar: string }>(`${API}/account/avatar/`, { headers });
+  }
+
   getWishlist(token: string): Observable<Product[]> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
     return this.http.get<Product[]>(`${API}/wishlist/`, { headers });

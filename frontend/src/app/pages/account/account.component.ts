@@ -32,9 +32,26 @@ const CHAPTERS = [
       <aside class="ab-page ab-page-left">
         <div class="ab-exlibris">
           <span class="sp-label">[ Ex libris ]</span>
-          <span class="ab-seal" aria-hidden="true">{{ initial(user.full_name || user.email) }}</span>
+          <!-- Фото покупателя: клик по кругу — выбрать новое фото -->
+          <button type="button" class="ab-seal" (click)="photoInput.click()" [disabled]="photoBusy()"
+                  [attr.aria-label]="language.tr('Change photo')" [attr.title]="language.tr('Change photo')">
+            @if (account.avatar()) {
+              <img [src]="account.avatar()" alt="" />
+            } @else {
+              {{ initial(user.full_name || user.email) }}
+            }
+            <span class="ab-seal-edit" aria-hidden="true">{{ photoBusy() ? '…' : '✎' }}</span>
+          </button>
+          <input #photoInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onPhoto($event)" />
           <strong class="ab-name">{{ user.full_name }}</strong>
           <span class="ab-email">{{ user.email }}</span>
+          <span class="ab-photo-actions">
+            <button type="button" (click)="photoInput.click()" [disabled]="photoBusy()">[ {{ language.tr(account.avatar() ? 'Change photo' : 'Add photo') }} ]</button>
+            @if (account.avatar()) {
+              <button type="button" (click)="account.removeAvatar()" [disabled]="photoBusy()">[ {{ language.tr('Remove') }} ]</button>
+            }
+          </span>
+          @if (photoError()) { <span class="ab-photo-error">{{ language.tr(photoError()) }}</span> }
         </div>
 
         <nav class="ab-contents" [attr.aria-label]="language.tr('My account')">
@@ -78,6 +95,8 @@ export class AccountComponent implements OnInit {
 
   chapters = CHAPTERS;
   today = new Date();
+  photoBusy = signal(false);
+  photoError = signal('');
   ordersCount = signal<number | null>(null);
   ticketsCount = signal<number | null>(null);
 
@@ -110,6 +129,23 @@ export class AccountComponent implements OnInit {
       case '/account/wishlist': return String(this.account.wishlist().length);
       case '/account/notifications': return String(this.account.notifications().length);
       default: return '·';
+    }
+  }
+
+  // Выбрали файл — уменьшаем и сохраняем
+  async onPhoto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // чтобы можно было снова выбрать тот же файл
+    if (!file) return;
+    this.photoError.set('');
+    this.photoBusy.set(true);
+    try {
+      await this.account.setAvatarFromFile(file);
+    } catch (e) {
+      this.photoError.set(e instanceof Error ? e.message : 'Could not save the photo. Try again.');
+    } finally {
+      this.photoBusy.set(false);
     }
   }
 

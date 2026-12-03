@@ -913,6 +913,38 @@ def preferences_view(request):
     return Response({"category_ids": sorted(customer.favorite_categories.values_list("pk", flat=True))})
 
 
+# Фото покупателя: только картинки в виде data URL и не больше ~150 КБ текста
+AVATAR_PREFIXES = ("data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,")
+AVATAR_MAX_LENGTH = 200_000
+
+
+@api_view(["GET", "PUT", "DELETE"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def avatar_view(request):
+    """
+    GET    /api/account/avatar/ — моё фото {avatar: "data:image/jpeg;base64,..." или ""}.
+    PUT    {avatar: "data:image/...;base64,..."} — сохранить новое фото (браузер заранее уменьшает его).
+    DELETE — убрать фото (снова будет буква имени).
+    """
+    user = user_from_token(request)
+    if user is None:
+        return login_required_response("change your photo")
+    customer = customer_for_user(user)
+    if request.method == "PUT":
+        avatar = request.data.get("avatar", "")
+        if not isinstance(avatar, str) or not avatar.startswith(AVATAR_PREFIXES):
+            return Response({"avatar": "Please choose a JPEG, PNG or WebP image."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(avatar) > AVATAR_MAX_LENGTH:
+            return Response({"avatar": "The photo is too large."}, status=status.HTTP_400_BAD_REQUEST)
+        customer.avatar = avatar
+        customer.save(update_fields=["avatar"])
+    elif request.method == "DELETE":
+        customer.avatar = ""
+        customer.save(update_fields=["avatar"])
+    return Response({"avatar": customer.avatar})
+
+
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])

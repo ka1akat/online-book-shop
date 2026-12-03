@@ -20,7 +20,11 @@
     @if (auth.user(); as user) {
       <!-- Корзина, заказы, избранное и уведомления — внутри личного кабинета -->
       <a routerLink="/account" routerLinkActive="active" class="cart-link nav-account">
-        <span class="nav-avatar">{{ user.full_name.charAt(0) || '?' }}</span>
+        @if (account.avatar()) {
+          <img class="nav-avatar nav-avatar-photo" [src]="account.avatar()" alt="" />
+        } @else {
+          <span class="nav-avatar">{{ user.full_name.charAt(0) || '?' }}</span>
+        }
         {{ user.full_name }}
         @if (cart.count() + account.unreadCount() > 0) {
           <span class="cart-count">{{ cart.count() + account.unreadCount() }}</span>

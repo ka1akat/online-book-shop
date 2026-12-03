@@ -1623,3 +1623,21 @@ html .filters-btn, html .view-switch button:not(.view-on) { background: var(--gl
   .ab-shelf-row { min-height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-book { animation: none; } }
+
+/* Фото покупателя: круг в Ex libris (клик — сменить фото) и в шапке */
+.ab-seal { position: relative; overflow: hidden; padding: 0; background: none; color: var(--ink); cursor: pointer; }
+.ab-seal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ab-seal-edit {
+  position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; color: #fff;
+  background: rgba(20, 15, 25, .45); opacity: 0; transition: opacity .2s;
+}
+.ab-seal:hover .ab-seal-edit, .ab-seal:focus-visible .ab-seal-edit, .ab-seal:disabled .ab-seal-edit { opacity: 1; }
+.ab-seal:disabled { cursor: wait; }
+.ab-photo-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ab-photo-actions button {
+  background: none; border: 0; padding: 2px 0; cursor: pointer; color: var(--muted);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+}
+.ab-photo-actions button:hover:not(:disabled) { color: var(--ink); }
+.ab-photo-error { color: #b4443a; font-size: 12px; }
+.nav-avatar-photo { object-fit: cover; padding: 0; }
