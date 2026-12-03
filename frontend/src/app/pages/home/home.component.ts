@@ -114,6 +114,15 @@ export class HomeComponent implements OnInit {
     return PALETTE[n % PALETTE.length];
   }
 
+  // Аватар отзыва: первые буквы имени и цвет, который всегда одинаковый для одного имени
+  initials(name: string): string {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
+  }
+  avatarColor(name: string): string {
+    const n = [...name].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) | 0, 7);
+    return PALETTE[Math.abs(n) % PALETTE.length];
+  }
+
   // Кнопка «−»: убираем один экземпляр, при нуле книга уходит из корзины
   removeOne(book: Product): void {
     this.cart.setQuantity(book, this.cart.quantityOf(book.product_id) - 1);

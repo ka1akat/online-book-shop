@@ -137,14 +137,24 @@
         <a class="sp-label sp-link" [routerLink]="['/books', book.product_id]">[ {{ language.text('home.allReviews') }} → ]</a>
       </div>
       @if (reviews().length) {
-        <div class="sp-praise-grid">
+        <div class="sp-comments">
           @for (r of reviews(); track r.review_id) {
-            <figure class="sp-quote">
-              <span class="sp-quote-mark" aria-hidden="true">“</span>
-              <figcaption class="sp-quote-name">{{ r.customer_name }}</figcaption>
-              <blockquote>{{ r.comment?.trim() ? r.comment : '★'.repeat(r.rating) }}</blockquote>
-              <span class="sp-label sp-quote-meta">{{ '★'.repeat(r.rating) }} · {{ r.created_at | date: 'd MMM y' : undefined : language.dateLocale() }}</span>
-            </figure>
+            <!-- Карточка-комментарий: аватар, имя, звёзды, дата, текст -->
+            <article class="sp-comment">
+              <header class="sp-comment-head">
+                <span class="sp-avatar" [style.--av]="avatarColor(r.customer_name)" aria-hidden="true">{{ initials(r.customer_name) }}</span>
+                <div class="sp-comment-who">
+                  <strong>{{ r.customer_name }}</strong>
+                  <span class="sp-comment-sub">{{ language.text('home.reader') }} · {{ r.created_at | date: 'd MMM y' : undefined : language.dateLocale() }}</span>
+                </div>
+                <app-stars class="sp-comment-stars" [rating]="r.rating" />
+              </header>
+              @if (r.comment.trim()) {
+                <p class="sp-comment-text">{{ r.comment }}</p>
+              } @else {
+                <p class="sp-comment-text sp-comment-empty">{{ language.text('home.onlyRating') }}</p>
+              }
+            </article>
           }
         </div>
       } @else if (reviewsLoaded()) {
