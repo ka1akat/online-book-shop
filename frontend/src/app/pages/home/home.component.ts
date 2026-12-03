@@ -1,16 +1,16 @@
 // Главная в стиле «витрины» (по мотивам Stripe Press):
 // бегущая строка с названиями книг, большая 3D-книга на пастельном фоне, справа описание и «в корзину»,
-// ниже блок [ PRAISE ] с настоящими отзывами о магазине.
+// ниже блок [ PRAISE ] с отзывами покупателей именно о той книге, что сейчас показана.
 // Книги — три лучшие по оценкам покупателей (GET /api/products/top-rated/?limit=3).
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { LanguageService } from '../../services/language.service';
-import { Product, StoreReview } from '../../models';
+import { Product, Review } from '../../models';
 import { StarsComponent } from '../../stars.component';
 
 // Те же цвета «обложек», что и в каталоге, чтобы книга выглядела одинаково везде
@@ -34,7 +34,24 @@ export class HomeComponent implements OnInit {
   books = signal<Product[]>([]);
   index = signal(0);
   current = computed<Product | null>(() => this.books()[this.index()] ?? null);
-  reviews = signal<StoreReview[]>([]);
+  // Отзывы покупателей о книгах: product_id -> список. Грузим один раз на книгу и запоминаем
+  private reviewsByBook = signal<Record<string, Review[] | undefined>>({});
+  reviews = computed<Review[]>(() => {
+    const book = this.current();
+    return book ? (this.reviewsByBook()[book.product_id] ?? []).slice(0, 4) : [];
+  });
+  reviewsLoaded = computed(() => {
+    const book = this.current();
+    return !!book && this.reviewsByBook()[book.product_id] !== undefined;
+  });
+
+  constructor() {
+    // Когда листаем книги, подгружаем отзывы для новой книги
+    effect(() => {
+      const book = this.current();
+      if (book && this.reviewsByBook()[book.product_id] === undefined) this.loadReviews(book.product_id);
+    });
+  }
 
   // Наклон 3D-книги за мышкой (в градусах)
   tiltX = signal(0);
@@ -57,9 +74,12 @@ export class HomeComponent implements OnInit {
       },
       error: () => this.fillFromCatalog([]),
     });
-    this.api.getStoreReviews().subscribe({
-      next: (list) => this.reviews.set(list.filter((r) => r.comment?.trim()).slice(0, 4)),
-      error: () => {},
+  }
+
+  private loadReviews(productId: string): void {
+    this.api.getReviews(productId).subscribe({
+      next: (list) => this.reviewsByBook.update((m) => ({ ...m, [productId]: list })),
+      error: () => this.reviewsByBook.update((m) => ({ ...m, [productId]: [] })),
     });
   }
 
@@ -92,6 +112,11 @@ export class HomeComponent implements OnInit {
   coverColor(book: Product): string {
     const n = [...book.product_id].reduce((s, ch) => s * 31 + ch.charCodeAt(0), 7);
     return PALETTE[n % PALETTE.length];
+  }
+
+  // Кнопка «−»: убираем один экземпляр, при нуле книга уходит из корзины
+  removeOne(book: Product): void {
+    this.cart.setQuantity(book, this.cart.quantityOf(book.product_id) - 1);
   }
 
   canAdd(book: Product): boolean {

@@ -1457,3 +1457,16 @@ html:not(:has(.account)) .form input:focus, html:not(:has(.account)) .form texta
 /* Каталог: большой блок «Our books» заменён строкой [ FULL CATALOGUE ] … [ N BOOKS ] */
 .catalog-page .catalog-head { display: none; }
 html:not(:has(.account)) .filters-btn, html:not(:has(.account)) .view-switch button:not(.view-on) { background: var(--glass); }
+
+/* Главная: книга в корзине - [ − ] кол-во [ + ] */
+.sp-row-incart { cursor: default; }
+.sp-stepper { gap: 4px; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.sp-stepper button {
+  font: inherit; background: none; border: 0; color: var(--text); cursor: pointer;
+  padding: 4px 8px; border-radius: 999px; transition: background .2s;
+}
+.sp-stepper button:hover:not(:disabled) { background: rgba(255, 255, 255, .45); }
+:root[data-theme='dark'] .sp-stepper button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.sp-stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.sp-qty { min-width: 2ch; text-align: center; font-weight: 600; }
+.sp-praise-empty { color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; margin: 8px 0 0; }
