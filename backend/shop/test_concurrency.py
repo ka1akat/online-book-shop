@@ -9,6 +9,7 @@ from django.test import TransactionTestCase
 
 from shop.models import Order, OrderItem, Payment, Product, StockLog
 from shop.services import ShopError, create_order, pay_order
+from shop.test_helpers import make_product
 
 GOOD_CARD = "4111111111111111"
 TEST_ADDRESS = {"city": "Semey", "within_city": True, "full_address": "Abay Street 10"}
@@ -47,9 +48,9 @@ def run_in_threads(funcs):
 @skipUnless(connection.vendor == "postgresql", "Нужна PostgreSQL: SQLite не умеет блокировать строки")
 class ConcurrencyTests(TransactionTestCase):
     def setUp(self):
-        Product.objects.create(product_id="P-1001", product_name="1984", author="Orwell",
+        make_product(product_id="P-1001", product_name="1984", author="Orwell",
                                genre="novel", price=1000, stock_quantity=5)
-        Product.objects.create(product_id="P-1002", product_name="Little Prince",
+        make_product(product_id="P-1002", product_name="Little Prince",
                                author="Saint-Exupery", genre="tale", price=800, stock_quantity=1)
 
     def test_double_click_pays_order_only_once(self):

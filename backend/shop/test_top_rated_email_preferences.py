@@ -9,6 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Customer, Order, OrderItem, Product, Review, StockRequest, WishlistItem
+from .test_helpers import make_product
 from .services import notify_waiting_customers
 
 
@@ -23,7 +24,7 @@ class ShopData(APITestCase):
             ("P-3003", "Novel C", self.novels, 0), ("P-3004", "Kids A", self.kids, 5),
             ("P-3005", "Kids B", self.kids, 5), ("P-3006", "Fantasy A", self.fantasy, 5),
         ]:
-            self.books[pid] = Product.objects.create(
+            self.books[pid] = make_product(
                 product_id=pid, product_name=name, author="Author", genre="x",
                 category=cat, price=2000, stock_quantity=stock)
         self.reviewers = [

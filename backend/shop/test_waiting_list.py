@@ -7,16 +7,17 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Customer, Order, Product, StockRequest, WishlistItem
+from .test_helpers import make_product
 from .services import notify_waiting_customers
 
 
 class ShopUserMixin:
     def setUp(self):
         self.category = Category.objects.create(category_name="Novels")
-        self.sold_out = Product.objects.create(
+        self.sold_out = make_product(
             product_id="P-2001", product_name="Sold out", author="A", genre="X",
             category=self.category, price=3000, stock_quantity=0)
-        self.in_stock = Product.objects.create(
+        self.in_stock = make_product(
             product_id="P-2002", product_name="In stock", author="B", genre="X",
             category=self.category, price=4000, stock_quantity=5)
 

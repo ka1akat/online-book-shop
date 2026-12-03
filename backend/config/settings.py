@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -157,7 +158,13 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    # The manifest storage needs `collectstatic`; under `manage.py test` there is no manifest,
+    # so admin-page tests failed with "Missing staticfiles manifest entry" (DEF-03).
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if "test" in sys.argv
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
 }
 
 # Default primary key field type

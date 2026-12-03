@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Address, Category, Customer, Employee, Order, Payment, Product, StockLog
+from .test_helpers import make_product
 from .services import ShopError, refund_payment
 GOOD_CARD = "4111 1111 1111 1111"
 BAD_CARD = "4111 1111 1111 0000"  # банк отклоняет
@@ -17,7 +18,7 @@ TEST_ADDRESS = {
 
 class ShopFlowTests(APITestCase):
     def setUp(self):
-        self.book = Product.objects.create(
+        self.book = make_product(
             product_id="P-1004", product_name="1984", author="George Orwell",
             genre="Dystopia", price=5000, stock_quantity=2,
         )
@@ -134,14 +135,15 @@ class RoleAccessTests(APITestCase):
         self.assertEqual(self.client.get("/admin/shop/order/").status_code, 403)
 
     def test_warehouse_stock_edit_is_logged_with_login_and_employee(self):
-        Product.objects.create(
+        product = make_product(
             product_id="P-1004", product_name="1984", author="George Orwell",
             genre="Dystopia", price=5000, stock_quantity=2,
         )
         self.login_as("warehouse")
         r = self.client.post("/admin/shop/product/P-1004/change/", {
             "product_id": "P-1004", "product_name": "1984", "author": "George Orwell",
-            "genre": "Dystopia", "price": "5000.00", "stock_quantity": 12,
+            "genre": "Dystopia", "category": product.category_id,  # category is required since FR-04
+            "price": "5000.00", "stock_quantity": 12,
         })
         self.assertEqual(r.status_code, 302)
         log = StockLog.objects.get()
@@ -164,11 +166,11 @@ class CategoryAndAddressApiTests(APITestCase):
     def test_categories_and_category_product_filter(self):
         fiction = Category.objects.create(category_name="Test Fiction")
         poetry = Category.objects.create(category_name="Test Poetry")
-        Product.objects.create(
+        make_product(
             product_id="P-1001", product_name="Book A", author="Author A", genre="novel",
             category=fiction, price=1000, stock_quantity=2,
         )
-        Product.objects.create(
+        make_product(
             product_id="P-1002", product_name="Book B", author="Author B", genre="poem",
             category=poetry, price=1000, stock_quantity=2,
         )
@@ -192,7 +194,16 @@ class CategoryAndAddressApiTests(APITestCase):
         self.assertEqual(created.status_code, 201, created.data)
         self.assertEqual(created.data["within_city"], False)
 
-        listed = self.client.get("/api/addresses/?email=address@example.com")
+        # Saved addresses are personal data: since the secret-code/security change
+        # the list is returned only to the logged-in owner of that e-mail.
+        anonymous = self.client.get("/api/addresses/?email=address@example.com")
+        self.assertEqual(anonymous.status_code, 401)
+        token = self.client.post("/api/register/", {
+            "full_name": "Test Customer", "email": "address@example.com", "password": "StrongPass123!",
+        }, format="json").data["token"]
+        listed = self.client.get(
+            "/api/addresses/?email=address@example.com", HTTP_AUTHORIZATION=f"Bearer {token}"
+        )
         self.assertEqual(listed.status_code, 200)
         self.assertEqual(listed.data[0]["full_address"], "Abay Street 10")
         self.assertEqual(listed.data[0]["intercom_code"], "25B")
@@ -260,7 +271,7 @@ class LoginTests(APITestCase):
         self.assertEqual(response.status_code, 401)
 class RefundTests(APITestCase):
     def setUp(self):
-        self.book = Product.objects.create(
+        self.book = make_product(
             product_id="P-1004", product_name="1984", author="George Orwell",
             genre="Dystopia", price=5000, stock_quantity=2,
         )

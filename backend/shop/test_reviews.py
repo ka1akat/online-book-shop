@@ -5,15 +5,16 @@ from django.db import IntegrityError, transaction
 from rest_framework.test import APITestCase
 
 from .models import Customer, Product, Review
+from .test_helpers import make_product
 
 
 class ReviewTests(APITestCase):
     def setUp(self):
-        self.cheap = Product.objects.create(
+        self.cheap = make_product(
             product_id="P-1001", product_name="Cheap", author="A", genre="X", price=2000, stock_quantity=5)
-        self.mid = Product.objects.create(
+        self.mid = make_product(
             product_id="P-1002", product_name="Middle", author="B", genre="X", price=5000, stock_quantity=5)
-        self.expensive = Product.objects.create(
+        self.expensive = make_product(
             product_id="P-1003", product_name="Expensive", author="C", genre="X", price=9000, stock_quantity=5)
 
     def register(self, email="aruzhan@example.com", name="Aruzhan"):

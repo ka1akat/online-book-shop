@@ -8,6 +8,7 @@ from rest_framework.test import APITestCase
 from shop.delivery import is_free_delivery
 from shop.models import Address, Category, Customer, Order, OrderItem, Product
 from shop.services import ShopError, available_quantity, pay_order
+from shop.test_helpers import make_product
 
 GOOD_CARD = "4111111111111111"
 EMAIL = "buyer@test.kz"
@@ -16,7 +17,7 @@ EMAIL = "buyer@test.kz"
 # ---- Помощники. Если схема базы изменится, править нужно только их ----
 def make_book(product_id="P-1001", stock=5, price=1000):
     category, _ = Category.objects.get_or_create(category_name="AUTOTEST CATEGORY")
-    return Product.objects.create(
+    return make_product(
         product_id=product_id, product_name="Book " + product_id, author="Author",
         genre="genre", price=price, stock_quantity=stock, category=category,
     )

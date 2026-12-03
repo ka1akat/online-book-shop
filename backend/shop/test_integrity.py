@@ -3,6 +3,7 @@ from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 
 from shop.models import Customer, Product
+from shop.test_helpers import make_product
 
 
 class PrimaryKeyTests(TestCase):
@@ -24,10 +25,10 @@ class PrimaryKeyTests(TestCase):
                 )
 
     def test_duplicate_product_pk_rejected(self):
-        Product.objects.create(product_id="P-1001", product_name="A", author="X",
+        make_product(product_id="P-1001", product_name="A", author="X",
                                genre="g", price=10, stock_quantity=1)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            Product.objects.create(product_id="P-1001", product_name="B", author="Y",
+            make_product(product_id="P-1001", product_name="B", author="Y",
                                    genre="g", price=10, stock_quantity=1)
 
     def test_duplicate_customer_pk_rejected(self):
