@@ -1,11 +1,9 @@
 <section class="page catalog-page" [class.shelf-mode]="view() === 'shelf'">
-  <!-- В режиме полки вместо большого заголовка — строка подписей, как у Stripe Press -->
-  @if (view() === 'shelf') {
-    <div class="sp-bar shelf-top">
-      <span class="sp-label">[ {{ language.text('catalog.fullCatalogue') }} ]</span>
-      <span class="sp-label">[ {{ visibleProducts().length }} {{ language.text('catalog.books') }} ]</span>
-    </div>
-  }
+  <!-- Вместо большого заголовка — строка подписей, как у Stripe Press -->
+  <div class="sp-bar shelf-top">
+    <span class="sp-label">[ {{ language.text('catalog.fullCatalogue') }} ]</span>
+    <span class="sp-label">[ {{ visibleProducts().length }} {{ language.text('catalog.books') }} ]</span>
+  </div>
   <header class="catalog-head catalog-head-compact">
     <h1>{{ language.text('catalog.title') }}</h1>
     <p>{{ language.text('catalog.subtitle') }}</p>
