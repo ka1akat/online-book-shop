@@ -278,7 +278,7 @@ export class CatalogComponent implements OnInit {
     return [...p.product_id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) % 100003, 11);
   }
   spineWidth(p: Product): number { return 46 + (this.hash(p) % 5) * 7; }
-  spineHeight(p: Product): number { return 360 + (this.hash(p) % 7) * 14; }
+  spineHeight(p: Product): number { return 290 + (this.hash(p) % 7) * 12; }
   pattern(p: Product): number { return this.hash(p) % 4; }
 
   canAdd(p: Product): boolean {
