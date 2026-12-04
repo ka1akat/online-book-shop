@@ -26,8 +26,21 @@ What I did not let AI decide: secrets (Brevo key, admin and demo passwords) were
 ---
 
 ## 24B032110 (pvpmoldyr) - security and roles
+## 24B032110 (pvpmoldyr) - security and roles
 
-_To be filled in by the team member: tool, tasks, what was checked or changed._
+**Tool:** Claude (Anthropic), used as a coding assistant. I decided which features to build and how they should behave, ran the whole project and all tests on my computer, and checked every result before committing.
+
+| Task | What AI gave me | What I checked or changed |
+|---|---|---|
+| Employee roles and admin permissions (warehouse, finance, support, manager, admin) | Employee model, role check (`permissions.py`), admin permissions, tests | Chose which role sees which table; asked to hide orders from the warehouse and to keep the rules in one place; ran `python manage.py test shop`; logged in to the admin as each role |
+| Demo employees | `seed_employees` command: one demo account per role | Chose that passwords are never in the code (random or given on the command line); checked that each role sees only its own tables |
+| Refund of a payment; payments cannot be deleted | Refund in one transaction with a row lock, admin actions, tests | Chose the three refund reasons and that only finance and admin can refund; found that my first refund commit had no migration, reverted it and added the refund again with the migration; checked refund and stock in the admin |
+| Support tickets, replies, My requests page | Models, API, Angular pages, tests | Decided the flow (customer writes, support answers, reply deadlines); tried every page locally |
+| Secret order code | `public_code` field and migration, API changes, tests | Chose to use a random code instead of the order number so other customers' orders cannot be guessed |
+| Message check for tickets | `moderation.py`: rejects empty, too short, rude, spam and link messages | Chose the rules and the Russian, Kazakh and English word list; tested messages that should pass and fail |
+| Audit log, login lock, password reset | `audit.py`, `security.py`, reset pages, tests | Chose the limits (5 failed logins, 10 minutes, also on the admin login page); checked the lock in the browser and in the admin |
+
+What I did not let AI decide: which features to build, who gets which permissions, and what is stored in the database. I did not put passwords or keys in the code.
 
 ## 24B030290 (ayaulvm) - order process and concurrency tests
 
