@@ -7,7 +7,7 @@
 | 24B032110 | [pvpmoldyr](https://github.com/pvpmoldyr) | Security and roles: 5 employee roles and permissions, refunds, support tickets with replies and deadlines, audit log, login lock, password reset |
 | 24B030290 | [ayaulvm](https://github.com/ayaulvm) | Order process: 15-minute reservation, payment in one transaction, reservation cancel, free delivery rule, concurrency (race) tests |
 | 24B031781 | [ka1akat](https://github.com/ka1akat) | Application development: Angular frontend, reviews and filters, waiting list and notifications, My orders, Wishlist, My Account, Top rated, "For you", back-in-stock e-mail, deploy to Render, site design |
-| 24B032015 | [Sabina385](https://github.com/Sabina385) | Database: models and ERD, 40-book catalog with translation, categories, delivery addresses, shop reviews, book details |
+| 24B032015 | [Sabina385](https://github.com/Sabina385) | Database: models and ERD, 40-book catalog with translation, categories, delivery addresses, shop reviews, book details, promo codes, delivery status, staff page |
 | 24B032184 | [vuvpiv](https://github.com/vuvpiv) | Systems analysis: requirements v2-v5, use-case model, tables review, acceptance tests, test reports, defect fixes DEF-03 and DEF-04 |
 
 ## What the system does
