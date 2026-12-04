@@ -1,5 +1,76 @@
 # Online Book Shop
 
+**Lecture:** Friday, 13:00-16:00 · **Group:** 3, "Online Shop for books" · **Team:** 3 · **Project:** Online Book Shop
+
+| Student ID | GitHub username | My contribution |
+|---|---|---|
+| 24B032110 | [pvpmoldyr](https://github.com/pvpmoldyr) | Security and roles: 5 employee roles and permissions, refunds, support tickets with replies and deadlines, audit log, login lock, password reset |
+| 24B030290 | [ayaulvm](https://github.com/ayaulvm) | Order process: 15-minute reservation, payment in one transaction, reservation cancel, free delivery rule, concurrency (race) tests |
+| 24B031781 | [ka1akat](https://github.com/ka1akat) | Application development: Angular frontend, reviews and filters, waiting list and notifications, My orders, Wishlist, My Account, Top rated, "For you", back-in-stock e-mail, deploy to Render, site design |
+| 24B032015 | [Sabina385](https://github.com/Sabina385) | Database: models and ERD, 40-book catalog with translation, categories, delivery addresses, shop reviews, book details |
+| 24B032184 | [vuvpiv](https://github.com/vuvpiv) | Systems analysis: requirements v2-v5, use-case model, tables review, acceptance tests, test reports, defect fixes DEF-03 and DEF-04 |
+
+## What the system does
+
+An online book shop. A customer browses the catalog (shelf or grid), searches and filters books, reads reviews,
+adds books to the cart and places an order: the books are **reserved for 15 minutes**, and after payment the stock
+goes down **in one transaction**, so the last copy can never be sold twice. Registered customers have a personal
+account (orders, wishlist, "Notify me" waiting list with an e-mail when a book is back, "For you" picks, photo).
+Employees work in the Django admin panel with 5 roles (warehouse, finance, support, manager, admin).
+
+**Live version:** https://online-book-shop-xkbi.onrender.com (the free server sleeps - the first request can take about a minute)
+
+## How to run
+
+Needed: Git, Python 3.10+ (the server uses 3.12), Node.js 18.19+ (20 or 22 LTS) with npm.
+
+```bash
+git clone https://github.com/ka1akat/online-book-shop.git
+cd online-book-shop/backend
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_books                                  # or: python manage.py loaddata ../seed/catalog.json
+python manage.py seed_employees --password <choose-a-password>
+python manage.py runserver                                   # API: http://localhost:8000, admin: /admin/
+```
+
+In a second terminal:
+
+```bash
+cd online-book-shop/frontend
+npm install
+npm start                                                    # site: http://localhost:4200
+```
+
+Demo logins: customer - register any e-mail with **Sign up**; admin panel - `demo_admin` (or `demo_warehouse`,
+`demo_finance`, `demo_support`, `demo_manager`) with the password you gave to `seed_employees`.
+Environment variables are listed in [`.env.example`](.env.example) - no passwords or API keys are stored in the repository.
+
+## Demo components (end-term)
+
+| Component | Status | Where |
+|---|---|---|
+| 5+ functions | Works - catalog, cart and order with 15-min reservation, payment, refund, reviews and ratings, waiting list + e-mail, wishlist, support tickets, recommendations, My Account | `backend/shop/views.py`, `backend/shop/services.py`, `frontend/src/app/pages/` |
+| Multi-language | Works - EN / RU switch, all pages and all 40 books translated | `frontend/src/app/services/language.service.ts`, `catalog-translations.ts` |
+| Search | Works - search by title or author with suggestions, filters by category, price, rating, sorting | `GET /api/products/?search=`, `frontend/src/app/pages/catalog/` |
+| Admin panel | Works - Django admin with 5 roles, stock log, refunds, tickets, reports, audit log | `backend/shop/admin.py` |
+
+## Repository
+
+| Folder / file | What is inside |
+|---|---|
+| `backend/` | Django REST API, business logic, admin panel, tests (`python manage.py test`) |
+| `frontend/` | Angular 19 site |
+| `docs/` | aim and objectives, competitors and SWOT, requirements, use-case diagram, ER diagram, test reports |
+| `seed/` | demo data (`catalog.json`) and how to load it |
+| `AI_USAGE.md` | which AI tools we used, for what, and what we checked or changed |
+| `.env.example` | names of the environment variables (no real values) |
+
+---
+
+# Подробная инструкция (на русском)
+
 ## Живая версия (Render)
 
 | Что | Адрес |
