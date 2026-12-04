@@ -17,7 +17,11 @@
         <h2>{{ language.tr('Sales') }}</h2>
         <label class="staff-month">
           <span class="sp-label">{{ language.tr('Month') }}</span>
-          <input type="month" [value]="month()" (change)="changeMonth($any($event.target).value)" />
+          <select (change)="changeMonth($any($event.target).value)">
+            @for (m of months; track m) {
+              <option [value]="m" [selected]="m === month()">{{ m + '-01' | date: 'LLLL yyyy':undefined:language.dateLocale() }}</option>
+            }
+          </select>
         </label>
       </div>
       <div class="staff-tiles">

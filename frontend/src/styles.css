@@ -864,20 +864,14 @@ nav {
 .delivery-steps .delivery-done::before { background: var(--ink); border-color: var(--ink); }
 
 /* Панель сотрудника */
-/* У сотрудника в шапке на один пункт больше: сдвигаем пункты ближе, чтобы меню осталось в одну строку */
-@media (min-width: 1160px) {
-  .topbar:has(.nav-staff) .brand, .topbar:has(.nav-staff) nav a { white-space: nowrap; }
-  .topbar:has(.nav-staff) nav { gap: 0; }
-  .topbar:has(.nav-staff) nav a { padding: 7px 4px; }
-}
 .staff-head, .staff-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .staff-section-head { margin: 40px 0 16px; padding-top: 14px; border-top: 1px solid var(--ink); }
 .staff-head + .staff-section-head { margin-top: 0; padding-top: 0; border-top: 0; }
 .staff-section-head h2 { margin: 0; }
 .staff .panel h3 { margin-top: 0; }
 .staff-month { display: flex; align-items: center; gap: 12px; }
-.staff-month input { padding: 8px 16px; border: 1px solid var(--ink); border-radius: 999px; background: var(--glass); color: var(--ink); font-family: var(--mono); font-size: 13px; }
-.staff-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.staff-month select { padding: 8px 16px; border: 1px solid var(--ink); border-radius: 999px; background: var(--glass); color: var(--ink); font-family: var(--mono); font-size: 13px; }
+.staff-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px; }
 .staff-tiles .panel { display: flex; flex-direction: column; gap: 4px; }
 .staff-tiles strong { font-family: var(--display); font-size: 36px; font-weight: 400; line-height: 1.1; }
 .staff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
@@ -893,6 +887,7 @@ nav {
 .month-bar { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; background: var(--accent); }
 .cat-row { margin-bottom: 12px; }
 .cat-label { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.cat-label span:last-child { white-space: nowrap; }
 .cat-bar { height: 10px; margin-top: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
 @media (max-width: 760px) {
   .staff-cols { grid-template-columns: 1fr; }

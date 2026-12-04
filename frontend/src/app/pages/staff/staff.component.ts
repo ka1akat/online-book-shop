@@ -29,6 +29,12 @@ export class StaffComponent implements OnInit {
   data = signal<StaffDashboard | null>(null);
   error = signal('');
   month = signal('');
+  // Последние 12 месяцев (YYYY-MM). Свой список, а не input type="month": тот всегда на языке браузера
+  readonly months = Array.from({ length: 12 }, (_, i) => {
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
 
   step = signal<DeliveryStatus>('processing');
   orders = signal<DeliveryOrder[]>([]);
@@ -59,7 +65,6 @@ export class StaffComponent implements OnInit {
   }
 
   changeMonth(value: string): void {
-    if (!value) return; // поле месяца очистили
     this.month.set(value);
     this.load();
   }

@@ -48,15 +48,16 @@ export const routes: Routes = [
       { path: 'tickets', component: MyTicketsComponent, title: 'My requests · Online Book Shop' },
       { path: 'wishlist', component: WishlistComponent, title: 'Wishlist · Online Book Shop' },
       { path: 'notifications', component: NotificationsComponent, title: 'Notifications · Online Book Shop' },
+      {
+        path: 'staff',
+        loadComponent: () => import('./pages/staff/staff.component').then((m) => m.StaffComponent),
+        canActivate: [staffGuard],
+        title: 'Staff panel · Online Book Shop',
+      },
     ],
   },
-  {
-    path: 'staff',
-    loadComponent: () => import('./pages/staff/staff.component').then((m) => m.StaffComponent),
-    canActivate: [staffGuard],
-    title: 'Staff panel · Online Book Shop',
-  },
   // Старые адреса страниц ведут в кабинет
+  { path: 'staff', redirectTo: 'account/staff' },
   { path: 'my-orders', redirectTo: 'account/orders' },
   { path: 'wishlist', redirectTo: 'account/wishlist' },
   { path: 'notifications', redirectTo: 'account/notifications' },
