@@ -1518,6 +1518,10 @@ html .form input:focus, html .form textarea:focus, html .review-form textarea:fo
 /* Каталог: большой блок «Our books» заменён строкой [ FULL CATALOGUE ] … [ N BOOKS ] */
 .catalog-page .catalog-head { display: none; }
 html .filters-btn, html .view-switch button:not(.view-on) { background: var(--glass); }
+/* Включённая кнопка фильтров (и при наведении) — тёмная со светлым текстом; правило выше не должно её перекрывать */
+html .filters-btn:hover, html .filters-btn.filters-btn-on,
+:root[data-theme='dark'] .shelf-mode .filters-btn:hover,
+:root[data-theme='dark'] .shelf-mode .filters-btn.filters-btn-on { background: var(--ink); color: var(--bg); }
 
 /* Главная: книга в корзине - [ − ] кол-во [ + ] */
 .sp-row-incart { cursor: default; }
