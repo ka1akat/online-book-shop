@@ -45,7 +45,15 @@ What I did not let AI decide: which features to build, who gets which permission
 
 ## 24B030290 (ayaulvm) - order process and concurrency tests
 
-_To be filled in by the team member._
+**Tool:** Claude (Anthropic), used as a coding assistant in a chat. I decided what to test and checked every result on my computer before committing.
+
+| Task | What AI gave me | What I checked or changed |
+|---|---|---|
+| Reservation logic (15-minute hold, expiry, all-or-nothing payment) | services.py functions and tests | Ran the tests, checked in the browser that an expired order cannot be paid |
+| Concurrency tests (50 parallel orders for 10 copies, double click on Pay) | test_concurrency.py with threads and PostgreSQL row locks | Ran them on PostgreSQL (they are skipped on SQLite), confirmed 10 reservations / 40 refusals / 1 payment |
+| Address saving and listing | API and test | Fixed the test after the endpoint started to require a login |
+
+What I did not let AI decide: the reservation time, what counts as a passed test, and what goes into the database.
 
 ## 24B032015 (Sabina385) - database
 
