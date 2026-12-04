@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, RegisteredUser, errorText } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { PasswordEyeComponent } from '../../password-eye.component';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, PasswordEyeComponent, RouterLink],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {

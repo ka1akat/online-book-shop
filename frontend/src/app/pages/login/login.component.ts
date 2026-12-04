@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { PasswordEyeComponent } from '../../password-eye.component';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, PasswordEyeComponent, RouterLink],
   templateUrl: './login.component.html',
 })
 export class LoginComponent {
