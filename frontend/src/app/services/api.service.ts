@@ -4,7 +4,7 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CartLine, Category, CustomerForm, CustomerTicket, Order, Product, ProductFilters, Review, SavedAddress, StockRequestNotice, Recommendations, StoreReview, SupportRequest, SupportTicket, } from '../models';
+import { CartLine, Category, CustomerForm, CustomerTicket, DeliveryOrder, DeliveryStatus, Order, Product, PromoDiscount, ProductFilters, Review, SavedAddress, StaffDashboard, StockRequestNotice, Recommendations, StoreReview, SupportRequest, SupportTicket, } from '../models';
 
 import { environment } from '../../environments/environment';
 
@@ -22,6 +22,7 @@ export interface RegisteredUser {
   full_name: string;
   email: string;
   token?: string; // подписанный Django токен; нужен, чтобы писать отзывы
+  role?: string | null; // роль сотрудника (manager, support...); у покупателя нет
 }
 
 @Injectable({ providedIn: 'root' })
@@ -81,12 +82,13 @@ export class ApiService {
   }
 
 
-  createOrder(customer: CustomerForm, lines: CartLine[], token?: string): Observable<Order> {
+  createOrder(customer: CustomerForm, lines: CartLine[], token?: string, promoCode = ''): Observable<Order> {
     const payload: Record<string, unknown> = {
       customer: { full_name: customer.full_name, email: customer.email, phone: customer.phone },
       items: lines.map((l) => ({ product_id: l.product.product_id, quantity: l.quantity })),
       delivery_method: customer.delivery_method,
       save_address: customer.save_address ?? false,
+      promo_code: promoCode,
     };
     if (customer.saved_address_id) {
       payload['saved_address_id'] = customer.saved_address_id;
@@ -101,10 +103,30 @@ export class ApiService {
         floor: customer.floor,
       };
     }
-    const headers = customer.saved_address_id && token
-      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
-      : undefined;
+    const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.post<Order>(`${API}/orders/`, payload, { headers });
+  }
+
+  checkPromo(code: string, lines: CartLine[]): Observable<PromoDiscount> {
+    const items = lines.map((l) => ({ product_id: l.product.product_id, quantity: l.quantity }));
+    return this.http.post<PromoDiscount>(`${API}/promo/check/`, { code, items });
+  }
+
+  // ---------- Панель сотрудника ----------
+
+  getStaffDashboard(token: string, month: string): Observable<StaffDashboard> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.get<StaffDashboard>(`${API}/staff/dashboard/`, { headers, params: { month } });
+  }
+
+  getDeliveryOrders(token: string, status: DeliveryStatus): Observable<DeliveryOrder[]> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.get<DeliveryOrder[]>(`${API}/staff/orders/`, { headers, params: { status } });
+  }
+
+  setDeliveryStatus(token: string, orderId: number, status: DeliveryStatus): Observable<DeliveryOrder> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.post<DeliveryOrder>(`${API}/staff/orders/${orderId}/delivery/`, { status }, { headers });
   }
 
   // Заказ открывается по секретному коду (UUID), а не по номеру

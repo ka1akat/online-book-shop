@@ -18,7 +18,7 @@ import { MyTicketsComponent } from './pages/my-tickets/my-tickets.component';
 import { AboutComponent } from './pages/about/about.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
-import { accountGuard, toAccount, welcomeGuard } from './auth.guard';
+import { accountGuard, staffGuard, toAccount, welcomeGuard } from './auth.guard';
 import { WelcomeComponent } from './pages/welcome/welcome.component';
 import { ForYouComponent } from './pages/for-you/for-you.component';
 
@@ -49,6 +49,12 @@ export const routes: Routes = [
       { path: 'wishlist', component: WishlistComponent, title: 'Wishlist · Online Book Shop' },
       { path: 'notifications', component: NotificationsComponent, title: 'Notifications · Online Book Shop' },
     ],
+  },
+  {
+    path: 'staff',
+    loadComponent: () => import('./pages/staff/staff.component').then((m) => m.StaffComponent),
+    canActivate: [staffGuard],
+    title: 'Staff panel · Online Book Shop',
   },
   // Старые адреса страниц ведут в кабинет
   { path: 'my-orders', redirectTo: 'account/orders' },

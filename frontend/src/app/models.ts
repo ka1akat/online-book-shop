@@ -19,6 +19,7 @@ export interface Product {
   last_updated: string;
   avg_rating: number | null; // средняя оценка 1–5, null — отзывов ещё нет
   review_count: number;      // сколько отзывов
+  cover_url: string;         // /covers/P-1001.jpg или пусто
 }
 
 // Фильтры каталога. Пустое значение (null или '') = фильтр не применяется.
@@ -82,6 +83,51 @@ export interface Payment {
   paid_at: string;
 }
 
+// Шаги доставки по порядку
+export const DELIVERY_STEPS = ['processing', 'packed', 'shipped', 'delivered'] as const;
+export type DeliveryStatus = (typeof DELIVERY_STEPS)[number];
+
+// Английское название шага; на русский его переводит LanguageService
+export function deliveryLabel(status: DeliveryStatus): string {
+  return { processing: 'Being prepared', packed: 'Packed', shipped: 'On the way', delivered: 'Delivered' }[status];
+}
+
+export interface PromoDiscount {
+  code: string;
+  discount_percent: number;
+  discount_amount: string;
+}
+
+// Панель сотрудника. Разделы необязательны: Django присылает только те, что положены роли
+export interface StaffDashboard {
+  role: string;
+  month: string; // 2026-12
+  sales?: {
+    summary: { revenue: number; orders: number; books_sold: number; average_order: number };
+    by_month: { month: string; revenue: number }[];
+    categories: { category_name: string; units_sold: number; revenue: number }[];
+    best_sellers: { product_id: string; product_name: string; copies_sold: number }[];
+  };
+  delivery?: Record<DeliveryStatus, number>;
+  stock?: {
+    low: { product_id: string; product_name: string; stock_quantity: number }[];
+    waiting: { product_id: string; product_name: string; waiting: number }[];
+  };
+  tickets?: { open: number; overdue: number };
+}
+
+export interface DeliveryOrder {
+  order_id: number;
+  order_date: string;
+  customer_name: string;
+  phone: string;
+  address: string;
+  books: { product_name: string; quantity: number }[];
+  total: string;
+  delivery_status: DeliveryStatus;
+  next_status: DeliveryStatus | null;
+}
+
 export interface Order {
   order_id: number;
   public_code: string; // секретный код заказа: по нему открывается страница заказа и оплата
@@ -96,6 +142,10 @@ export interface Order {
   delivery_method: 'delivery';
   address: DeliveryAddress | null;
   delivery_fee: number;
+  promo_code: string | null;
+  discount_amount: string;
+  delivery_status: DeliveryStatus | null; // null — заказ не оплачен или отменён
+  delivery_events: { status: DeliveryStatus; changed_at: string }[];
 }
 
 export type SupportTopic = 'refund' | 'delivery' | 'other';

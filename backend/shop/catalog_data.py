@@ -277,6 +277,11 @@ BOOKS = [
 ]
 
 
+def cover_url(product_id):
+    """Файл лежит в frontend/public/covers."""
+    return f"/covers/{product_id}.jpg"
+
+
 def product_fields(book, category):
     """Fields for Product(...) built from one BOOKS entry."""
     return {
@@ -291,4 +296,5 @@ def product_fields(book, category):
         "category": category,
         "price": book["price"],
         "stock_quantity": book["stock"],
+        "cover_url": cover_url(book["product_id"]),
     }

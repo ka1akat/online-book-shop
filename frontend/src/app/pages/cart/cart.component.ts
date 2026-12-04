@@ -8,7 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
-import { CartLine, CustomerForm, SavedAddress } from '../../models';
+import { CartLine, CustomerForm, PromoDiscount, SavedAddress } from '../../models';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
@@ -32,6 +32,10 @@ export class CartComponent {
   savedAddresses = signal<SavedAddress[]>([]);
   savedAddressMessage = signal('');
   selectedSavedAddressId: number | null = null;
+
+  promoInput = '';
+  promo = signal<PromoDiscount | null>(null); // применённый промокод
+  promoError = signal('');
 
   constructor() {
     const user = this.auth.user();
@@ -106,6 +110,12 @@ export class CartComponent {
     this.customer.floor = address.floor;
   }
 
+  // Сохранить адрес можно только в свой аккаунт
+  isOwnEmail(): boolean {
+    const email = this.auth.user()?.email;
+    return !!email && email.toLowerCase() === this.customer.email.trim().toLowerCase();
+  }
+
   editAddress(): void {
     this.selectedSavedAddressId = null;
     this.customer.saved_address_id = null;
@@ -115,16 +125,37 @@ export class CartComponent {
   change(line: CartLine, delta: number): void {
     const next = Math.min(line.quantity + delta, line.product.available);
     this.cart.setQuantity(line.product, next);
+    // Сумма изменилась: скидку пересчитывает сервер
+    if (this.promo() && this.cart.lines().length) this.applyPromo();
+  }
+
+  applyPromo(): void {
+    this.promoError.set('');
+    this.api.checkPromo(this.promoInput.trim(), this.cart.lines()).subscribe({
+      next: (promo) => this.promo.set(promo),
+      error: (err) => {
+        this.promo.set(null);
+        this.promoError.set(errorText(err));
+      },
+    });
+  }
+
+  removePromo(): void {
+    this.promoInput = '';
+    this.promo.set(null);
   }
 
   deliveryFee(): number {
+    if (this.cart.total() > 10000) return 0; // то же правило, что в backend/shop/delivery.py
     return this.customer.within_city ? 1000 : 1500;
   }
 
   checkout(): void {
     this.sending.set(true);
     this.error.set('');
-    this.api.createOrder(this.customer, this.cart.lines(), this.auth.user()?.token).subscribe({
+    // Код введён, но «Применить» не нажали: всё равно отправляем, чтобы скидка не потерялась
+    const promoCode = this.promo()?.code ?? (this.promoError() ? '' : this.promoInput.trim());
+    this.api.createOrder(this.customer, this.cart.lines(), this.auth.user()?.token, promoCode).subscribe({
       next: (order) => {
         this.cart.clear();
         this.router.navigate(['/orders', order.public_code]); // переходим к оплате по секретной ссылке

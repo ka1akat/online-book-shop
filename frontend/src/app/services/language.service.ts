@@ -4,6 +4,7 @@ import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
 import { CATALOG_AUTHORS, CATALOG_BOOK_TITLES, CATALOG_PHRASES } from './catalog-translations';
+import { STAFF_PHRASES } from './staff-translations';
 
 registerLocaleData(localeRu);
 
@@ -343,7 +344,7 @@ const phrases: Record<'ru' | 'kk', Record<string, string>> = {
 // Переводы расширенного каталога (новые книги, категории, жанры) — в отдельном файле
 Object.assign(bookTitles, CATALOG_BOOK_TITLES);
 Object.assign(authorNames, CATALOG_AUTHORS);
-Object.assign(phrases.ru, CATALOG_PHRASES.ru);
+Object.assign(phrases.ru, STAFF_PHRASES, CATALOG_PHRASES.ru);
 Object.assign(phrases.kk, CATALOG_PHRASES.kk);
 
 // Личный кабинет в виде книги (оглавление и полки)
@@ -439,6 +440,8 @@ export class LanguageService {
     // Сообщения сервера с названием книги или числом внутри
     const notFound = english.match(/^Book (\S+) not found\.$/);
     if (notFound) return lang === 'ru' ? `Книга ${notFound[1]} не найдена.` : `${notFound[1]} кітабы табылмады.`;
+    const promoFrom = english.match(/^This promo code works for orders from (\d+) ₸\.$/);
+    if (promoFrom && lang === 'ru') return `Промокод действует при покупке книг от ${promoFrom[1]} ₸.`;
     const onlyLeft = english.match(/^"(.+)": only (\d+) in stock\.$/);
     if (onlyLeft) {
       const name = this.bookTitle(onlyLeft[1]);

@@ -179,10 +179,12 @@
                 <div class="shelf-cover" [id]="'shelf-' + p.product_id" [style.--cover]="coverColor(p)"
                      [class]="'shelf-cover pattern-' + pattern(p)">
                   <a class="shelf-cover-link" [routerLink]="['/books', p.product_id]">
-                    <span class="shelf-seal">B</span>
-                    <span class="shelf-cover-title">{{ language.bookTitle(p.product_name) }}</span>
-                    <span class="shelf-cover-line"></span>
-                    <span class="shelf-cover-author">{{ language.authorName(p.author) }}</span>
+                    <app-book-cover [book]="p">
+                      <span class="shelf-seal">B</span>
+                      <span class="shelf-cover-title">{{ language.bookTitle(p.product_name) }}</span>
+                      <span class="shelf-cover-line"></span>
+                      <span class="shelf-cover-author">{{ language.authorName(p.author) }}</span>
+                    </app-book-cover>
                   </a>
                 </div>
               } @else {
@@ -253,8 +255,10 @@
     </div>
 
     <a class="book-cover" [routerLink]="['/books', p.product_id]" [style.background]="coverColor(p)">
-      <span class="book-cover-title">{{ language.bookTitle(p.product_name) }}</span>
-      <span class="book-cover-author">{{ language.authorName(p.author) }}</span>
+      <app-book-cover [book]="p">
+        <span class="book-cover-title">{{ language.bookTitle(p.product_name) }}</span>
+        <span class="book-cover-author">{{ language.authorName(p.author) }}</span>
+      </app-book-cover>
     </a>
 
     <a class="book-card-rating" [routerLink]="['/books', p.product_id]">

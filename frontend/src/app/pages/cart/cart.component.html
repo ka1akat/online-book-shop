@@ -34,17 +34,33 @@
           <span>{{ language.tr('Books subtotal') }}</span>
           <strong>{{ cart.total() | number: '1.0-0' }} ₸</strong>
         </div>
+        @if (promo(); as p) {
+          <div class="line">
+            <span>
+              {{ language.tr('Promo code') }} <strong>{{ p.code }}</strong> (−{{ p.discount_percent }}%)
+              <button class="link-btn" type="button" (click)="removePromo()">{{ language.tr('Remove') }}</button>
+            </span>
+            <strong>−{{ +p.discount_amount | number: '1.0-0' }} ₸</strong>
+          </div>
+        } @else {
+          <form class="promo-form" (ngSubmit)="applyPromo()">
+            <input name="promo" [(ngModel)]="promoInput" maxlength="20" autocomplete="off"
+                   [placeholder]="language.tr('Promo code')" [attr.aria-label]="language.tr('Promo code')" />
+            <button class="btn btn-secondary" type="submit" [disabled]="!promoInput.trim()">{{ language.tr('Apply') }}</button>
+          </form>
+        }
+        @if (promoError()) { <p class="alert alert-error">{{ language.tr(promoError()) }}</p> }
         <div class="line small">
           <span>{{ language.tr('Delivery') }}</span>
           @if (customer.within_city === null) {
             <strong>{{ language.tr('Select area') }}</strong>
           } @else {
-            <strong>{{ deliveryFee() | number: '1.0-0' }} ₸</strong>
+            <strong>{{ deliveryFee() ? (deliveryFee() | number: '1.0-0') + ' ₸' : language.tr('Free') }}</strong>
           }
         </div>
         <div class="line line-total">
           <strong>{{ language.tr('Total including delivery') }}</strong>
-          <strong>{{ cart.total() + (customer.within_city === true ? 1000 : customer.within_city === false ? 1500 : 0) | number: '1.0-0' }} ₸</strong>
+          <strong>{{ cart.total() - +(promo()?.discount_amount ?? 0) + (customer.within_city === null ? 0 : deliveryFee()) | number: '1.0-0' }} ₸</strong>
         </div>
       </div>
 
@@ -92,7 +108,7 @@
           <label>{{ language.tr('Intercom code (optional)') }}<input name="intercom_code" [(ngModel)]="customer.intercom_code" (ngModelChange)="editAddress()" maxlength="30" /></label>
           <label>{{ language.tr('Floor (optional)') }}<input name="floor" [(ngModel)]="customer.floor" (ngModelChange)="editAddress()" maxlength="30" /></label>
         </div>
-        @if (selectedSavedAddressId === null) {
+        @if (selectedSavedAddressId === null && isOwnEmail()) {
           <label class="save-address-label">
             <input type="checkbox" name="save_address" [(ngModel)]="customer.save_address" />
             {{ language.tr('Save this address for next time') }}
@@ -105,7 +121,8 @@
         <button class="btn btn-wide" type="submit" [disabled]="f.invalid || sending()">
           {{ language.tr(sending() ? 'Placing order…' : 'Place order') }}
         </button>
-        <p class="muted small">{{ language.tr('Delivery inside the city costs 1,000 ₸. Delivery outside the city costs 1,500 ₸.') }}</p>
+        <p class="muted small">{{ language.tr('Delivery inside the city costs 1,000 ₸. Delivery outside the city costs 1,500 ₸.') }}
+          {{ language.tr('Delivery is free when the books cost more than 10,000 ₸.') }}</p>
       </form>
     </div>
   }

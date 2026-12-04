@@ -5,7 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
-import { CustomerTicket, Order, SupportTicket, SupportTopic } from '../../models';
+import { CustomerTicket, DELIVERY_STEPS, Order, SupportTicket, SupportTopic, deliveryLabel } from '../../models';
 import { LanguageService } from '../../services/language.service';
 import { TicketThreadComponent } from '../../ticket-thread.component';
 
@@ -52,6 +52,18 @@ export class OrderComponent implements OnInit, OnDestroy {
   countdown = computed(() => {
     const s = this.secondsLeft();
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  });
+
+  // Шаги доставки: какие пройдены и когда
+  deliverySteps = computed(() => {
+    const o = this.order();
+    const now = o?.delivery_status ? DELIVERY_STEPS.indexOf(o.delivery_status) : -1;
+    return DELIVERY_STEPS.map((step, i) => ({
+      label: deliveryLabel(step),
+      done: i <= now,
+      current: i === now,
+      at: o?.delivery_events.find((e) => e.status === step)?.changed_at,
+    }));
   });
 
   ngOnInit(): void {

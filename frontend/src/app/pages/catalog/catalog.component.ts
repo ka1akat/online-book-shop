@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { ApiService, errorText } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
 import { Category, Product, ProductFilters } from '../../models';
+import { BookCoverComponent } from '../../book-cover.component';
 import { StarsComponent } from '../../stars.component';
 import { LanguageService } from '../../services/language.service';
 
@@ -24,7 +25,7 @@ function matches(text: string, query: string[]): boolean {
 
 @Component({
   selector: 'app-catalog',
-  imports: [DecimalPipe, FormsModule, NgTemplateOutlet, RouterLink, StarsComponent],
+  imports: [BookCoverComponent, DecimalPipe, FormsModule, NgTemplateOutlet, RouterLink, StarsComponent],
   templateUrl: './catalog.component.html',
   host: {
     '(document:click)': 'closeSuggestionsOnOutsideClick($event)',

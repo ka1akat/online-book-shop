@@ -49,7 +49,20 @@ _To be filled in by the team member._
 
 ## 24B032015 (Sabina385) - database
 
-_To be filled in by the team member._
+**Tools:** Codex (OpenAI) on November 6-19, Claude (Anthropic) from November 26, both used as coding assistants.
+
+| Task | What AI gave me | What I checked or changed |
+|---|---|---|
+| Database by ERD v2 | Codex: `Category`, `Address` and `StockRequest` models with primary and foreign keys, migration `0004_erd_v2`, the new tables in the admin panel, `POST /api/products/` so that staff can add a book | Checked in Postman the list of books and adding a book; the new catalog look did not suit us, so I returned the original one |
+| Category filters and delivery addresses | Codex: `/api/categories/` and `/api/addresses/`, category buttons in the catalog, address form in the cart, delivery price 1,000 ₸ inside the city and 1,500 ₸ outside, 3 tests | Checked in Postman the category filter, search, saving an address, creating and paying for an order |
+| Shop reviews, book details and reports | Codex: `store_reviews` table and Shop reviews page, book description and year, a choice of saved addresses in the cart, two reports for staff (monthly sales, most requested books) | Checked in Postman book details, book and shop reviews; found that the reports did not open for me, and the team fixed it (DEF-04) |
+| Catalog of 40 books in 10 categories | Claude: data for 40 books, new fields (pages, edition, languages), migrations `0022` and `0023`, command `seed_books --only-missing` that adds new books on the server without changing stock and prices | Rejected the first redesign and kept the old look: only new books, scrolling down and all categories on the main screen |
+| Russian translation and search | Claude: EN/RU switch, translated pages, error messages and all 40 books; search by the beginning of a word, where "е" and "ё" are the same letter | Corrected the Russian stock label to "Остаток 7"; checked every page and every block of the site in both languages (EN and RU) |
+| Book covers | Claude: covers for 40 books stored in the project, one component for all pages; if a picture does not load, the title and author are shown | Added the covers of two books myself; noticed that they did not appear on the site, and this was fixed; kept the new site design unchanged |
+| Promo codes, delivery status, staff page | Claude: `promo_codes` and `delivery_events` tables, discount in the cart, 4 delivery steps (processing, packed, on the way, delivered), `/staff` page with sales, delivery, stock and support, 13 tests | Chose these features; decided that staff see this page after login and customers do not; chose to have a demo employee for each role |
+| Security of customer data | Claude: found that a stranger could add an address to another account, change a customer's name and phone, or cancel a reservation; closed these gaps and added tests | Went through the list of problems in the project and decided to fix security before everything else |
+
+What I did not let AI decide: which features to build, how the catalog should look, and when my work is pushed to GitHub. No real passwords or API keys are stored in the repository.
 
 ## 24B032184 (vuvpiv) - systems analysis and testing
 
