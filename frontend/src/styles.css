@@ -1863,3 +1863,15 @@ html .filters-btn:hover, html .filters-btn.filters-btn-on,
 @media (prefers-reduced-motion: reduce) {
   .wb-book, .wb-cover, .wb-page-inner > *, .wb-hero { transition: none !important; animation: none !important; }
 }
+
+/* Поле пароля с глазиком: рамка общая, чтобы глазик не закрывал значок менеджера паролей в браузере */
+.password-field { display: flex; align-items: center; border: 1px solid var(--glass-line); border-radius: 8px; background: var(--glass-strong); }
+:root[data-theme='dark'] .password-field:not(:has(input:autofill)) { background: var(--bg); }
+.password-field:focus-within { border-color: var(--ink); }
+/* Браузер сам подставил пароль и закрасил поле: красим и место под глазиком */
+.password-field:has(input:autofill) { background: light-dark(#e8f0fe, rgba(70, 90, 126, .4)); }
+.password-field input:autofill { border-radius: 8px 0 0 8px; }
+:root .form .password-field input { flex: 1; min-width: 0; border: 0; background: transparent; }
+.password-field input::-ms-reveal { display: none; }
+.password-eye { display: grid; place-items: center; width: 44px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.password-eye:hover, .password-eye[aria-pressed='true'] { color: var(--ink); }

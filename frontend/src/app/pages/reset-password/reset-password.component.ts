@@ -5,11 +5,12 @@ import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
+import { PasswordEyeComponent } from '../../password-eye.component';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, PasswordEyeComponent, RouterLink],
   template: `<section class="auth-page">
     <div class="panel auth-card">
       <h1>{{ language.tr('Choose a new password') }}</h1>
@@ -21,11 +22,17 @@ import { LanguageService } from '../../services/language.service';
         <form class="form" (ngSubmit)="submit()">
           <label>
             {{ language.tr('New password') }}
-            <input name="password" type="password" [(ngModel)]="password" autocomplete="new-password" required />
+            <span class="password-field">
+              <input #pass name="password" type="password" [(ngModel)]="password" autocomplete="new-password" required />
+              <app-password-eye [field]="pass" />
+            </span>
           </label>
           <label>
             {{ language.tr('Repeat the new password') }}
-            <input name="repeat" type="password" [(ngModel)]="repeat" autocomplete="new-password" required />
+            <span class="password-field">
+              <input #pass2 name="repeat" type="password" [(ngModel)]="repeat" autocomplete="new-password" required />
+              <app-password-eye [field]="pass2" />
+            </span>
           </label>
           @if (error()) {
             <p class="alert alert-error">{{ language.tr(error()) }}</p>

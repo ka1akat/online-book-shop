@@ -19,13 +19,16 @@
           </label>
           <label>
             {{ language.tr('Password') }}
-            <input
-              name="password"
-              type="password"
-              [(ngModel)]="password"
-              autocomplete="new-password"
-              required
-            />
+            <span class="password-field">
+              <input #pass
+                name="password"
+                type="password"
+                [(ngModel)]="password"
+                autocomplete="new-password"
+                required
+              />
+              <app-password-eye [field]="pass" />
+            </span>
           </label>
   
           @if (error()) {
