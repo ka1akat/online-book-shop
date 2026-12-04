@@ -53,4 +53,14 @@ _To be filled in by the team member._
 
 ## 24B032184 (vuvpiv) - systems analysis and testing
 
-_To be filled in by the team member._
+**Tool:** Claude (Anthropic), used in a chat as an assistant for analysis documents and acceptance testing. I decided what to require, what to test and what counts as a defect; every number in my reports comes from my own runs.
+
+| Task | What AI gave me | What I checked or changed |
+|---|---|---|
+| Requirements v2–v5 (FR-01 – FR-23, business rules, roles matrix) | Draft tables of requirements and acceptance criteria from my notes and the team plan | Rewrote every criterion to something checkable; removed FR-18 crit. 3 after the team decision; corrected my own FR-08 after testing showed that stock is not reduced at reservation |
+| ERD v2 – v3.2, use-case diagram | An HTML/SVG renderer that draws tables and relations from a column list | Exported the real columns from `models.py` (`apps.get_models()`), checked every FK and cardinality against the code, marked the 7 legacy columns myself (`docs/tables_review_week13.md`) |
+| Acceptance test script `docs/acceptance_tests.py` | First version with 13 scenarios | Ran it every week on a fresh `seed_books` + `seed_employees` database (11/13 → 24/27 → 31/33 → 32/32); replaced hard-coded expectations with database checks; added 19 scenarios; checked every FAIL by hand before logging DEF-01 … DEF-05 |
+| Fix DEF-03 (red test suite) and DEF-04 (reports 403) | Patch proposals: `test_helpers.py`, replacement script for 8 test files, `authentication_classes` for the report views | Rejected AI's proposal to put a default category into the model (it would hide the FR-04 violation) — the default lives only in the test helper; fixed broken imports in 4 files by hand; wrote the expected codes of `test_reports_access.py` from the roles matrix; ran the suite on SQLite and PostgreSQL before committing |
+| Weekly test reports and English wording | Structure and wording | All results, counts and commit links are from my own runs and commits |
+
+What I did not let AI decide: which requirements the team builds, what is accepted or rejected, and which findings become defects with an owner and a deadline.
