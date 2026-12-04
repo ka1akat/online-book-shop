@@ -18,19 +18,10 @@ export function toAccount(section: string): CanActivateFn {
   };
 }
 
-// Первая страница-приглашение (/welcome): гость видит её один раз за визит, вошедший — никогда.
-const WELCOME_KEY = 'bookshop_welcome_seen';
-
-export function markWelcomeSeen(): void {
-  try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch { /* хранилище недоступно — просто покажем ещё раз */ }
-}
-
-function welcomeSeen(): boolean {
-  try { return sessionStorage.getItem(WELCOME_KEY) === '1'; } catch { return true; }
-}
-
-// На главной: гость, который ещё не видел приглашение, сначала попадает на /welcome
+// Первая страница-приглашение (/welcome): кто бы ни открыл сайт (гость или вошедший),
+// первой он видит книгу. Переходы на главную внутри сайта (Top rated, «Continue as guest») книгу не показывают.
 export const welcomeGuard: CanActivateFn = () => {
-  if (inject(AuthService).user() || welcomeSeen()) return true;
-  return inject(Router).createUrlTree(['/welcome']);
+  const router = inject(Router);
+  // router.navigated = false только при самом первом открытии сайта (или перезагрузке страницы)
+  return router.navigated ? true : router.createUrlTree(['/welcome']);
 };
