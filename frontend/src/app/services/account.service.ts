@@ -23,7 +23,8 @@ export class AccountService {
   constructor() {
     // Вошёл — загружаем списки; вышел — очищаем, чтобы следующий человек не увидел чужое
     effect(() => {
-      if (this.auth.user()?.token) {
+      // У сотрудника без почты нет покупательских списков
+      if (this.auth.user()?.token && this.auth.user()?.email) {
         this.refresh();
       } else {
         this.notifications.set([]);
@@ -34,7 +35,7 @@ export class AccountService {
 
   refresh(): void {
     const token = this.auth.user()?.token;
-    if (!token) return;
+    if (!token || !this.auth.user()?.email) return;
     this.api.getNotifications(token).subscribe({ next: (list) => this.notifications.set(list), error: () => {} });
     this.api.getWishlist(token).subscribe({ next: (list) => this.wishlist.set(list), error: () => {} });
   }

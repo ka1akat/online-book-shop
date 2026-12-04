@@ -5,7 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
-import { Order } from '../../models';
+import { Order, deliveryLabel } from '../../models';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
@@ -38,7 +38,7 @@ import { LanguageService } from '../../services/language.service';
             <span class="badge badge-{{ o.status }}">
               @switch (o.status) {
                 @case ('reserved') { {{ language.tr('Reserved') }} }
-                @case ('paid') { {{ language.tr('Paid') }} }
+                @case ('paid') { {{ language.tr(label(o.delivery_status!)) }} }
                 @case ('cancelled') { {{ language.tr('Cancelled') }} }
               }
             </span>
@@ -59,6 +59,7 @@ export class MyOrdersComponent implements OnInit {
   auth = inject(AuthService);
   language = inject(LanguageService);
 
+  label = deliveryLabel; // у оплаченного заказа показываем, где он сейчас
   orders = signal<Order[]>([]);
   loading = signal(true);
   error = signal('');

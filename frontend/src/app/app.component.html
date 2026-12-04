@@ -8,6 +8,9 @@
     <a routerLink="/shop-reviews" routerLinkActive="active">{{ language.text('nav.reviews') }}</a>
     <a routerLink="/about" routerLinkActive="active">{{ language.text('nav.about') }}</a>
     @if (auth.user(); as user) {
+      @if (user.role) {
+        <a routerLink="/staff" routerLinkActive="active">{{ language.tr('Staff panel') }}</a>
+      }
       <!-- Корзина, заказы, избранное и уведомления — внутри личного кабинета -->
       <a routerLink="/account" routerLinkActive="active" class="cart-link nav-account">
         <span class="nav-avatar">{{ user.full_name.charAt(0) || '?' }}</span>

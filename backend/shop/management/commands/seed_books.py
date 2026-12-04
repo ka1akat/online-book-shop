@@ -7,7 +7,7 @@
 
 from django.core.management.base import BaseCommand
 
-from shop.catalog_data import BOOKS, CATEGORIES, product_fields
+from shop.catalog_data import BOOKS, CATEGORIES, cover_url, product_fields
 from shop.models import Category, Product
 
 
@@ -36,6 +36,10 @@ class Command(BaseCommand):
             fields = product_fields(book, categories[book["category"]])
             if only_missing:
                 _, created = Product.objects.get_or_create(product_id=book["product_id"], defaults=fields)
+                # Книги, добавленные до появления обложек: ставим картинку, остальное не трогаем
+                Product.objects.filter(pk=book["product_id"], cover_url="").update(
+                    cover_url=cover_url(book["product_id"])
+                )
             else:
                 _, created = Product.objects.update_or_create(product_id=book["product_id"], defaults=fields)
             added += created

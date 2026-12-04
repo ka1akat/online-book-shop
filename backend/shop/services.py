@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import F, Sum
 from django.utils import timezone
 
-from .models import Address, Customer, Order, OrderItem, Payment, Product, StockLog, StockRequest
+from .models import Address, Customer, DeliveryEvent, Order, OrderItem, Payment, Product, StockLog, StockRequest
 
 
 class ShopError(Exception):
@@ -41,10 +41,13 @@ def available_quantity(product):
 
 
 @transaction.atomic
-def create_order(customer_data, items, delivery_method=Order.DeliveryMethod.DELIVERY, address_data=None, saved_address=None, save_address=False):
+def create_order(customer_data, items, delivery_method=Order.DeliveryMethod.DELIVERY, address_data=None, saved_address=None, save_address=False, promo_code="", is_owner=False):
     """
     Шаг 1 главного действия: покупатель оформляет заказ.
     Книги бронируются на 15 минут, склад пока НЕ уменьшается.
+
+    is_owner — покупатель вошёл в аккаунт с этой же почтой. Без входа заказать можно на любую почту,
+    поэтому менять данные и сохранённые адреса существующего покупателя разрешено только владельцу.
     """
     if not items:
         raise ShopError("Your cart is empty.")
@@ -52,13 +55,13 @@ def create_order(customer_data, items, delivery_method=Order.DeliveryMethod.DELI
     expire_reservations()
 
     # Находим покупателя по email или создаём нового (телефон хранится один раз — в CUSTOMERS)
-    customer, _ = Customer.objects.update_or_create(
-        email=customer_data["email"].strip().lower(),
-        defaults={
-            "full_name": customer_data["full_name"].strip(),
-            "phone": customer_data.get("phone", "").strip(),
-        },
+    full_name = customer_data["full_name"].strip()
+    phone = customer_data.get("phone", "").strip()
+    save_customer = Customer.objects.update_or_create if is_owner else Customer.objects.get_or_create
+    customer, _ = save_customer(
+        email=customer_data["email"].strip().lower(), defaults={"full_name": full_name, "phone": phone}
     )
+    save_address = save_address and is_owner
 
     if not address_data and saved_address is None:
         raise ShopError("Please enter a delivery address.")
@@ -80,6 +83,8 @@ def create_order(customer_data, items, delivery_method=Order.DeliveryMethod.DELI
 
     order = Order.objects.create(
         customer=customer,
+        recipient_name=full_name,
+        recipient_phone=phone,
         address=address,
         delivery_method=delivery_method,
         status=Order.Status.RESERVED,
@@ -111,6 +116,11 @@ def create_order(customer_data, items, delivery_method=Order.DeliveryMethod.DELI
             quantity=quantity,
             unit_price=product.price,  # копируем цену: старый заказ хранит цену на момент покупки
         )
+
+    if promo_code.strip():
+        from .promo import apply_promo  # здесь, чтобы не было циклического импорта
+
+        apply_promo(order, promo_code)
 
     return order
 
@@ -187,6 +197,8 @@ def pay_order(order_id, card_number):
             )
             order.status = Order.Status.PAID
             order.save(update_fields=["status"])
+            # Первая точка в истории доставки: заказ принят и собирается
+            DeliveryEvent.objects.create(order=order, status=Order.DeliveryStatus.PROCESSING)
     # COMMIT — выход из блока with без ошибки
 
     if declined:

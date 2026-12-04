@@ -5,28 +5,23 @@ from .models import Order
 from .services import ShopError, expire_reservations
 
 
-def cancel_order(order_id, email):
+def cancel_order(code):
     """Покупатель сам снимает бронь своего заказа.
 
     1. Снимаем просроченные брони (как в pay_order).
     2. Блокируем строку заказа, чтобы отмена и оплата не прошли одновременно.
-    3. Проверяем, что заказ принадлежит этому email (иначе «не найден»).
+    3. Заказ ищется по секретному коду (как страница заказа и оплата): номер и чужая почта не подходят.
     4. Отменить можно только заказ в статусе reserved.
     5. Ставим статус cancelled. Склад не меняем: при брони он и не уменьшался,
        а свободное количество считается только по броням в статусе reserved,
        поэтому книги освобождаются автоматически.
     """
     expire_reservations()
-    email = (email or "").strip().lower()
 
     with transaction.atomic():
         try:
-            order = Order.objects.select_for_update().get(pk=order_id)
+            order = Order.objects.select_for_update().get(public_code=code)
         except Order.DoesNotExist:
-            raise ShopError("Заказ не найден.", 404)
-
-        # Чужой заказ отвечаем так же, как несуществующий: не раскрываем, что он есть
-        if order.customer.email.lower() != email:
             raise ShopError("Заказ не найден.", 404)
 
         if order.status == Order.Status.PAID:

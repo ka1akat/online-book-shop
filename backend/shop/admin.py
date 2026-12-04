@@ -6,7 +6,7 @@ from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 
 from .audit import log_action
-from .models import Address, AuditLog, Category, Customer, Employee, Order, OrderItem, Payment, Product, Review, StockLog, StockRequest, StoreReview, SupportTicket, TicketMessage, WishlistItem
+from .models import Address, AuditLog, Category, Customer, DeliveryEvent, Employee, Order, OrderItem, Payment, Product, PromoCode, Review, StockLog, StockRequest, StoreReview, SupportTicket, TicketMessage, WishlistItem
 from .permissions import RoleAdminMixin, get_role
 from .services import ShopError, notify_waiting_customers, refund_payment
 from .tickets import add_support_message
@@ -83,14 +83,42 @@ class PaymentInline(RoleAdminMixin, admin.TabularInline):
     view_roles = ["finance", "manager"]
 
 
+class DeliveryEventInline(RoleAdminMixin, admin.TabularInline):
+    """История доставки. Только чтение: статус меняется на странице сотрудника на сайте."""
+
+    model = DeliveryEvent
+    extra = 0
+    view_roles = ["finance", "manager", "support"]
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(PromoCode)
+class PromoCodeAdmin(RoleAdminMixin, admin.ModelAdmin):
+    edit_roles = ["manager"]
+    view_roles = ["finance", "support"]
+    list_display = ["code", "discount_percent", "min_order_total", "valid_until", "max_uses", "is_active"]
+    list_filter = ["is_active"]
+    search_fields = ["code"]
+
+
 @admin.register(Order)
 class OrderAdmin(RoleAdminMixin, admin.ModelAdmin):
     edit_roles = ["finance", "support"]
     # склад убран: в заказах видны имя, email и адрес покупателя (чувствительные данные)
     view_roles = ["manager"]
-    list_display = ["order_id", "customer", "address", "status", "order_date", "reserved_until"]
-    list_filter = ["status"]
-    inlines = [OrderItemInline, PaymentInline]
+    list_display = ["order_id", "customer", "address", "status", "delivery_status", "order_date", "reserved_until"]
+    list_filter = ["status", "delivery_status"]
+    # Доставка идёт по шагам с историей, скидку считает сайт: руками эти поля не меняются
+    readonly_fields = ["delivery_status", "promo_code", "discount_amount"]
+    inlines = [OrderItemInline, PaymentInline, DeliveryEventInline]
 
 
 @admin.register(Payment)

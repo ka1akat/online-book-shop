@@ -9,12 +9,13 @@ import { AccountService } from '../../services/account.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { Product, Review } from '../../models';
+import { BookCoverComponent } from '../../book-cover.component';
 import { StarsComponent } from '../../stars.component';
 import { BookTileComponent } from '../../book-tile.component';
 import { LanguageService } from '../../services/language.service';
 @Component({
   selector: 'app-book',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, StarsComponent, BookTileComponent],
+  imports: [BookCoverComponent, DatePipe, DecimalPipe, FormsModule, RouterLink, StarsComponent, BookTileComponent],
   templateUrl: './book.component.html',
 })
 export class BookComponent implements OnInit {

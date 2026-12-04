@@ -154,8 +154,7 @@
     </div>
 
     <a class="book-cover" [routerLink]="['/books', p.product_id]" [style.background]="coverColor(p)">
-      <span class="book-cover-title">{{ language.bookTitle(p.product_name) }}</span>
-      <span class="book-cover-author">{{ language.authorName(p.author) }}</span>
+      <app-book-cover [book]="p" />
     </a>
 
     <a class="book-card-rating" [routerLink]="['/books', p.product_id]">

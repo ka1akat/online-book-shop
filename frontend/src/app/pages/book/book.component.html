@@ -9,8 +9,7 @@
     @if (book(); as b) {
       <div class="book-detail">
         <div class="book-cover book-cover-big">
-          <span class="book-cover-title">{{ language.bookTitle(b.product_name) }}</span>
-          <span class="book-cover-author">{{ language.authorName(b.author) }}</span>
+          <app-book-cover [book]="b" />
         </div>
 
         <div class="book-detail-info">

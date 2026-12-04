@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import staff_views, views
 from .order_tools_views import CancelOrderView
 
 urlpatterns = [
@@ -19,6 +19,10 @@ urlpatterns = [
     path("preferences/", views.preferences_view),
     path("recommendations/", views.recommendations_view),
     path("orders/", views.create_order_view),
+    path("promo/check/", views.promo_check_view),
+    path("staff/dashboard/", staff_views.dashboard_view),
+    path("staff/orders/", staff_views.delivery_orders_view),
+    path("staff/orders/<int:order_id>/delivery/", staff_views.delivery_status_view),
     path("my-orders/", views.my_orders_view),
     path("notifications/", views.notifications_view),
     path("notifications/read/", views.notifications_read_view),
@@ -26,7 +30,7 @@ urlpatterns = [
     path("wishlist/<str:pk>/", views.wishlist_item_view),
     path("orders/<uuid:code>/", views.OrderDetailView.as_view()),
     path("orders/<uuid:code>/pay/", views.pay_order_view),
-    path("orders/<int:order_id>/cancel/", CancelOrderView.as_view()),
+    path("orders/<uuid:code>/cancel/", CancelOrderView.as_view()),
     path("orders/<uuid:code>/tickets/", views.order_tickets_view),
     path("orders/<uuid:code>/tickets/<int:ticket_id>/messages/", views.ticket_message_view),
     path("password-reset/", views.password_reset_view),

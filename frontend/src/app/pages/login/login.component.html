@@ -5,8 +5,8 @@
   
       <form class="form" (ngSubmit)="submit()">
         <label>
-          {{ language.tr('Email') }}
-          <input name="email" type="email" [(ngModel)]="email" autocomplete="email" required />
+          {{ language.tr('Email or staff login') }}
+          <input name="email" type="text" [(ngModel)]="email" autocomplete="username" autocapitalize="none" required />
         </label>
         <label>
           {{ language.tr('Password') }}

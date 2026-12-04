@@ -2,6 +2,7 @@ import uuid
 
 from django.db import models
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 
 class Employee(models.Model):
     ROLES = [
@@ -108,6 +109,9 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, db_column="category_id", related_name="products")
     price = models.DecimalField(max_digits=10, decimal_places=2)  # цена в KZT
     stock_quantity = models.IntegerField()  # сколько штук на складе
+    # Обложка: файл сайта (/covers/P-1001.jpg из frontend/public/covers) или ссылка https://...
+    # Пусто — сайт рисует цветную обложку с названием
+    cover_url = models.CharField(max_length=300, blank=True, default="")
     last_updated = models.DateField(auto_now=True)  # обновляется при каждом сохранении
 
     class Meta:
@@ -125,6 +129,42 @@ class Product(models.Model):
         return f"{self.product_id} {self.product_name}"
 
 
+class PromoCode(models.Model):
+    """PROMO_CODES — скидка в процентах на книги в заказе (на доставку не действует)."""
+
+    promo_id = models.AutoField(primary_key=True)
+    code = models.CharField(max_length=20, unique=True)  # хранится заглавными буквами: BOOK10
+    discount_percent = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(90)]
+    )
+    min_order_total = models.DecimalField(max_digits=10, decimal_places=2, default=0)  # минимальная сумма книг
+    valid_until = models.DateTimeField(null=True, blank=True)  # пусто — без срока
+    max_uses = models.PositiveIntegerField(null=True, blank=True)  # пусто — без лимита
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "promo_codes"
+        constraints = [
+            # CHECK: скидка от 1 до 90 процентов, бесплатных заказов не бывает
+            models.CheckConstraint(
+                condition=models.Q(discount_percent__gte=1) & models.Q(discount_percent__lte=90),
+                name="promo_discount_1_to_90",
+            ),
+        ]
+
+    def clean(self):
+        # До проверки уникальности в форме админки: book10 и BOOK10 — один и тот же код
+        self.code = (self.code or "").strip().upper()
+
+    def save(self, *args, **kwargs):
+        self.code = self.code.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.code} (-{self.discount_percent}%)"
+
+
 class Order(models.Model):
     """ORDERS — одна покупка одного покупателя."""
 
@@ -135,6 +175,12 @@ class Order(models.Model):
 
     class DeliveryMethod(models.TextChoices):
         DELIVERY = "delivery", "Delivery"
+
+    class DeliveryStatus(models.TextChoices):
+        PROCESSING = "processing", "Processing"  # заказ оплачен, собираем
+        PACKED = "packed", "Packed"  # собран, ждёт курьера
+        SHIPPED = "shipped", "On the way"  # у курьера
+        DELIVERED = "delivered", "Delivered"  # у покупателя
 
     DELIVERY_FEE_IN_CITY = 1000
     DELIVERY_FEE_OUTSIDE_CITY = 1500
@@ -147,22 +193,51 @@ class Order(models.Model):
     customer = models.ForeignKey(
         Customer, on_delete=models.PROTECT, db_column="customer_id", related_name="orders"
     )
+    # Кому доставить: имя и телефон из формы этого заказа. Хранятся здесь, а не в CUSTOMERS, чтобы
+    # заказ без входа не менял данные покупателя с такой же почтой
+    recipient_name = models.CharField(max_length=100, blank=True, default="")
+    recipient_phone = models.CharField(max_length=20, blank=True, default="")
     address = models.ForeignKey("Address", on_delete=models.PROTECT, null=True, blank=True, db_column="address_id", related_name="orders")
     delivery_method = models.CharField(max_length=10, choices=DeliveryMethod.choices, default=DeliveryMethod.DELIVERY)
     order_date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RESERVED)
     reserved_until = models.DateTimeField()  # время заказа + 15 минут (BR-01)
+    # Где посылка. Имеет смысл только для оплаченного заказа; меняется через shop/shipping.py
+    delivery_status = models.CharField(
+        max_length=12, choices=DeliveryStatus.choices, default=DeliveryStatus.PROCESSING
+    )
+    # FK -> PROMO_CODES. PROTECT: промокод, по которому покупали, удалить нельзя (его можно выключить)
+    promo_code = models.ForeignKey(
+        PromoCode, on_delete=models.PROTECT, null=True, blank=True, db_column="promo_id", related_name="orders"
+    )
+    # Скидка в тенге на момент покупки: старый заказ не меняется, если промокод потом изменят
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     class Meta:
         db_table = "orders"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(delivery_status__in=["processing", "packed", "shipped", "delivered"]),
+                name="delivery_status_valid",
+            ),
+            models.CheckConstraint(condition=models.Q(discount_amount__gte=0), name="discount_not_negative"),
+        ]
 
     def __str__(self):
         return f"Order {self.order_id} ({self.status})"
 
     @property
+    def contact_name(self):
+        return self.recipient_name or self.customer.full_name  # у старых заказов получателя нет
+
+    @property
+    def contact_phone(self):
+        return self.recipient_phone if self.recipient_name else self.customer.phone
+
+    @property
     def total(self):
         items_total = sum(item.quantity * item.unit_price for item in self.items.all())
-        return items_total + self.delivery_fee
+        return items_total - self.discount_amount + self.delivery_fee
 
     @property
     def delivery_fee(self):
@@ -176,6 +251,33 @@ class Order(models.Model):
         if self.address.within_city:
             return self.DELIVERY_FEE_IN_CITY
         return self.DELIVERY_FEE_OUTSIDE_CITY
+
+
+class DeliveryEvent(models.Model):
+    """DELIVERY_EVENTS — история доставки: когда и кто перевёл заказ в новый статус."""
+
+    event_id = models.AutoField(primary_key=True)
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, db_column="order_id", related_name="delivery_events"
+    )
+    status = models.CharField(max_length=12, choices=Order.DeliveryStatus.choices)
+    # Пусто, если статус поставил сам сайт (после оплаты) или админ без роли сотрудника
+    employee = models.ForeignKey(
+        Employee, on_delete=models.SET_NULL, null=True, blank=True,
+        db_column="employee_id", related_name="delivery_events",
+    )
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "delivery_events"
+        ordering = ["changed_at", "event_id"]
+        constraints = [
+            # UNIQUE: каждый шаг доставки проходит один раз
+            models.UniqueConstraint(fields=["order", "status"], name="one_event_per_delivery_status"),
+        ]
+
+    def __str__(self):
+        return f"Order {self.order_id}: {self.status}"
 
 
 class OrderItem(models.Model):
