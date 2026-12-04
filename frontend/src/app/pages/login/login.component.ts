@@ -27,7 +27,7 @@ export class LoginComponent {
     this.api.login(this.email, this.password).subscribe({
       next: (user) => {
         this.auth.setUser(user);
-        this.router.navigate(['/account']); // после входа — в личный кабинет
+        this.router.navigate([user.role ? '/staff' : '/account']); // сотрудник — в свою панель, покупатель — в кабинет
       },
       error: (err) => {
         this.error.set(this.language.tr(errorText(err)));

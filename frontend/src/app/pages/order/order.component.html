@@ -34,9 +34,15 @@
             <span class="line-sum">{{ item.quantity * +item.unit_price | number: '1.0-0' }} ₸</span>
           </div>
         }
+        @if (o.promo_code) {
+          <div class="line small">
+            <span>{{ language.tr('Discount') }} ({{ o.promo_code }})</span>
+            <span>−{{ o.discount_amount | number: '1.0-0' }} ₸</span>
+          </div>
+        }
         <div class="line small">
           <span>{{ language.tr('Delivery') }}</span>
-          <span>{{ o.delivery_fee | number: '1.0-0' }} ₸</span>
+          <span>{{ o.delivery_fee ? (o.delivery_fee | number: '1.0-0') + ' ₸' : language.tr('Free') }}</span>
         </div>
         @if (o.address; as address) {
           <p class="muted small">
@@ -97,6 +103,15 @@
               <h2>{{ language.tr('Thank you for your purchase!') }}</h2>
               <a class="btn" routerLink="/catalog">{{ language.tr('Back to catalog') }}</a>
             </div>
+            <h3>{{ language.tr('Delivery status') }}</h3>
+            <ol class="delivery-steps">
+              @for (s of deliverySteps(); track s.label) {
+                <li [class.delivery-done]="s.done" [attr.aria-current]="s.current ? 'step' : null">
+                  <strong>{{ language.tr(s.label) }}</strong>
+                  @if (s.at) { <span class="muted small">{{ s.at | date: 'dd.MM.yyyy HH:mm':undefined:language.dateLocale() }}</span> }
+                </li>
+              }
+            </ol>
           }
           @case ('cancelled') {
             <div class="done">

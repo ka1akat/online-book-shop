@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta
 from decimal import Decimal
 
@@ -80,10 +81,8 @@ class OrderDeliveryFeeTests(TestCase):
 
 # ---- Отмена брони покупателем ----
 class CancelOrderApiTests(APITestCase):
-    def cancel(self, order, email=EMAIL):
-        return self.client.post(
-            f"/api/orders/{order.order_id}/cancel/", {"email": email}, format="json"
-        )
+    def cancel(self, order):
+        return self.client.post(f"/api/orders/{order.public_code}/cancel/")
 
     def test_cancel_frees_the_books(self):
         book = make_book(stock=5)
@@ -98,15 +97,16 @@ class CancelOrderApiTests(APITestCase):
         self.assertEqual(book.stock_quantity, 5)       # склад не менялся
         self.assertEqual(available_quantity(book), 5)  # книги снова свободны
 
-    def test_wrong_email_cannot_cancel(self):
+    def test_order_number_and_email_cannot_cancel(self):
+        # Номер заказа легко подобрать, а почту узнать: нужен секретный код
         order = make_order(make_book())
-        r = self.cancel(order, email="other@test.kz")
+        r = self.client.post(f"/api/orders/{order.order_id}/cancel/", {"email": EMAIL}, format="json")
         self.assertEqual(r.status_code, 404)
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.RESERVED)  # бронь на месте
 
     def test_unknown_order_404(self):
-        r = self.client.post("/api/orders/999999/cancel/", {"email": EMAIL}, format="json")
+        r = self.client.post(f"/api/orders/{uuid.uuid4()}/cancel/")
         self.assertEqual(r.status_code, 404)
 
     def test_paid_order_cannot_be_cancelled(self):
@@ -120,15 +120,6 @@ class CancelOrderApiTests(APITestCase):
         order = make_order(make_book())
         self.assertEqual(self.cancel(order).status_code, 200)
         self.assertEqual(self.cancel(order).status_code, 409)
-
-    def test_email_is_required(self):
-        order = make_order(make_book())
-        r = self.client.post(f"/api/orders/{order.order_id}/cancel/", {}, format="json")
-        self.assertEqual(r.status_code, 400)
-
-    def test_email_check_ignores_letter_case(self):
-        order = make_order(make_book())
-        self.assertEqual(self.cancel(order, email="BUYER@Test.KZ").status_code, 200)
 
     def test_cancelled_order_cannot_be_paid(self):
         order = make_order(make_book())

@@ -22,16 +22,17 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from .models import Address, Category, Customer, Employee, Order, OrderItem, Payment, Product, Review, StockLog, StockRequest, StoreReview, SupportTicket, WishlistItem
-from .permissions import IsManager, IsWarehouse, IsWarehouseOrManager
+from .permissions import IsManager, IsWarehouse, IsWarehouseOrManager, get_role
 from .serializers import (
     AddressCreateSerializer, AddressSerializer, CategorySerializer, CreateOrderSerializer,
     LoginSerializer, OrderSerializer, PayOrderSerializer, ProductSerializer, RegisterSerializer,
     ReviewInputSerializer, ReviewSerializer, StoreReviewInputSerializer, StoreReviewSerializer, SupportRequestSerializer, SupportTicketSerializer,
     NotifyInputSerializer, StockRequestSerializer, WishlistInputSerializer, CustomerTicketSerializer,
     PreferencesInputSerializer, PasswordResetConfirmSerializer, PasswordResetRequestSerializer,
-    TicketMessageInputSerializer,
+    TicketMessageInputSerializer, PromoCheckSerializer,
 )
 from .moderation import check_support_message
+from .promo import discount_for, find_promo
 from .security import (
     TOO_MANY_LOGINS, TOO_MANY_REQUESTS, clear_attempts, client_ip, lock_seconds, register_attempt,
 )
@@ -333,8 +334,8 @@ class OrderDetailView(RetrieveAPIView):
 
     def get_queryset(self):
         expire_reservations()
-        return Order.objects.select_related("customer", "address").prefetch_related(
-            "items__product", "payments"
+        return Order.objects.select_related("customer", "address", "promo_code").prefetch_related(
+            "items__product", "payments", "delivery_events"
         )
 
 
@@ -344,9 +345,10 @@ def create_order_view(request):
     data.is_valid(raise_exception=True)  # если поля неправильные — ответ 400 с ошибками
     values = data.validated_data
     saved_address = None
+    user = user_from_token(request)
+    is_owner = user is not None and user.email.lower() == values["customer"]["email"].strip().lower()
     if values.get("saved_address_id"):
-        user = user_from_token(request)
-        if user is None or user.email.lower() != values["customer"]["email"].strip().lower():
+        if not is_owner:
             return Response({"detail": "Log in with this email to use a saved address."}, status=status.HTTP_401_UNAUTHORIZED)
         saved_address = Address.objects.filter(
             address_id=values["saved_address_id"],
@@ -359,11 +361,40 @@ def create_order_view(request):
         order = create_order(
             values["customer"], values["items"],
             values["delivery_method"], values.get("address"), saved_address=saved_address,
-            save_address=values["save_address"],
+            save_address=values["save_address"], promo_code=values["promo_code"], is_owner=is_owner,
         )
     except ShopError as e:
         return Response({"detail": e.message}, status=e.status_code)
     return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+
+class PromoThrottle(AnonRateThrottle):
+    """Не больше 30 проверок в минуту с одного адреса: защита от подбора промокодов."""
+
+    scope = "promo"
+    rate = "30/min"
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([PromoThrottle])
+def promo_check_view(request):
+    """Корзина спрашивает, какую скидку даст промокод. Сумму считает сервер по ценам из базы."""
+    data = PromoCheckSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    items = data.validated_data["items"]
+    prices = dict(Product.objects.filter(pk__in=[i["product_id"] for i in items]).values_list("product_id", "price"))
+    items_total = sum(prices.get(i["product_id"], 0) * i["quantity"] for i in items)
+    try:
+        promo = find_promo(data.validated_data["code"], items_total)
+    except ShopError as e:
+        return Response({"detail": e.message}, status=e.status_code)
+    return Response({
+        "code": promo.code,
+        "discount_percent": promo.discount_percent,
+        "discount_amount": discount_for(promo, items_total),
+    })
 
 
 class CategoryListView(ListAPIView):
@@ -389,8 +420,13 @@ def addresses_view(request):
     data = AddressCreateSerializer(data=request.data)
     data.is_valid(raise_exception=True)
     values = data.validated_data
+    email = values.pop("email").lower()
+    # Без этой проверки можно было добавить адрес чужому покупателю, зная только его почту
+    user = user_from_token(request)
+    if user is None or user.email.lower() != email:
+        return Response({"detail": "Log in with this email to save an address."}, status=401)
     try:
-        customer = Customer.objects.get(email=values.pop("email").lower())
+        customer = Customer.objects.get(email=email)
     except Customer.DoesNotExist:
         return Response({"detail": "Customer not found. Create an order first."}, status=404)
     if values["is_default"]:
@@ -433,13 +469,28 @@ def register_view(request):
     )
 
 
+def login_name(identifier):
+    """Что ввёл человек в поле входа -> логин в базе.
+
+    Логин покупателя — его почта строчными буквами. Сотрудник может ввести логин из админки
+    (demo_manager) или почту, указанную в его аккаунте."""
+    for name in (identifier.lower(), identifier):
+        if User.objects.filter(username=name).exists():
+            return name
+    if "@" in identifier:
+        staff = User.objects.filter(email__iexact=identifier, is_staff=True).values_list("username", flat=True)[:2]
+        if len(staff) == 1:  # одна почта у двух сотрудников: непонятно, кто входит
+            return staff[0]
+    return identifier.lower()
+
+
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def login_view(request):
     data = LoginSerializer(data=request.data)
     data.is_valid(raise_exception=True)
-    email = data.validated_data["email"].lower()
+    email = login_name(data.validated_data["email"])
 
     # После нескольких неверных паролей вход блокируется на несколько минут (подбор пароля).
     # Неудачные попытки считает сигнал user_login_failed (см. security.py), его запускает authenticate().
@@ -458,9 +509,11 @@ def login_view(request):
             status=status.HTTP_401_UNAUTHORIZED,
         )
     clear_attempts("login", email)
-    return Response(
-        {"id": user.id, "full_name": user.first_name, "email": user.email, "token": make_token(user)}
-    )
+    return Response({
+        "id": user.id, "full_name": user.get_full_name() or user.username, "email": user.email,
+        "token": make_token(user),
+        "role": get_role(user),  # None у покупателя; manager, support... у сотрудника
+    })
 
 class SupportThrottle(AnonRateThrottle):
     """Не больше 10 обращений в час с одного адреса: защита формы от спама."""
@@ -787,8 +840,8 @@ def my_orders_view(request):
     expire_reservations()  # просроченные брони сразу показываются как cancelled
     orders = (
         Order.objects.filter(customer__email=user.email.lower())
-        .select_related("customer", "address")
-        .prefetch_related("items__product", "payments")
+        .select_related("customer", "address", "promo_code")
+        .prefetch_related("items__product", "payments", "delivery_events")
         .order_by("-order_date")
     )
     return Response(OrderSerializer(orders, many=True).data)

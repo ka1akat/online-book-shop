@@ -11,6 +11,12 @@ export const accountGuard: CanActivateFn = () => {
   return auth.user() ? true : inject(Router).createUrlTree(['/login']);
 };
 
+// Панель сотрудника. Это только удобство: данные защищает Django, он проверяет роль сам
+export const staffGuard: CanActivateFn = () => {
+  const user = inject(AuthService).user();
+  return user?.role ? true : inject(Router).createUrlTree([user ? '/account' : '/login']);
+};
+
 export function toAccount(section: string): CanActivateFn {
   return () => {
     const auth = inject(AuthService);

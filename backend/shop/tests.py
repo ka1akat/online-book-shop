@@ -190,7 +190,14 @@ class CategoryAndAddressApiTests(APITestCase):
             "full_address": "Abay Street 10", "entrance": "2", "apartment": "25",
             "intercom_code": "25B", "floor": "4", "is_default": True,
         }
-        created = self.client.post("/api/addresses/", payload, format="json")
+        # Without a login (or from another account) nobody can add an address to this customer
+        self.assertEqual(self.client.post("/api/addresses/", payload, format="json").status_code, 401)
+        token = self.client.post("/api/register/", {
+            "full_name": "Test Customer", "email": "address@example.com", "password": "StrongPass123!",
+        }, format="json").data["token"]
+        created = self.client.post(
+            "/api/addresses/", payload, format="json", HTTP_AUTHORIZATION=f"Bearer {token}"
+        )
         self.assertEqual(created.status_code, 201, created.data)
         self.assertEqual(created.data["within_city"], False)
 
@@ -198,9 +205,6 @@ class CategoryAndAddressApiTests(APITestCase):
         # the list is returned only to the logged-in owner of that e-mail.
         anonymous = self.client.get("/api/addresses/?email=address@example.com")
         self.assertEqual(anonymous.status_code, 401)
-        token = self.client.post("/api/register/", {
-            "full_name": "Test Customer", "email": "address@example.com", "password": "StrongPass123!",
-        }, format="json").data["token"]
         listed = self.client.get(
             "/api/addresses/?email=address@example.com", HTTP_AUTHORIZATION=f"Bearer {token}"
         )

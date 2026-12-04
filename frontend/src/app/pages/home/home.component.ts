@@ -11,6 +11,7 @@ import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { LanguageService } from '../../services/language.service';
 import { Product, Review } from '../../models';
+import { BookCoverComponent } from '../../book-cover.component';
 import { StarsComponent } from '../../stars.component';
 import { COVER_PALETTE, coverColor } from '../../book-cover';
 
@@ -19,7 +20,7 @@ const PALETTE = COVER_PALETTE;
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, DecimalPipe, RouterLink, StarsComponent],
+  imports: [BookCoverComponent, DatePipe, DecimalPipe, RouterLink, StarsComponent],
   templateUrl: './home.component.html',
   host: {
     '(document:keydown.arrowleft)': 'prev()',

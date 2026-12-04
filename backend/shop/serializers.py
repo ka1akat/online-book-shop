@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Avg
 from rest_framework import serializers
 
-from .models import Address, Category, Order, OrderItem, Payment, Product, Review, StockRequest, StoreReview, SupportTicket, TicketMessage
+from .models import Address, Category, DeliveryEvent, Order, OrderItem, Payment, Product, Review, StockRequest, StoreReview, SupportTicket, TicketMessage
 from .services import available_quantity
 
 
@@ -22,7 +22,7 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             "product_id", "product_name", "author", "description", "page_count", "edition_info", "available_languages", "publication_year", "genre", "category_id", "category_name",
-            "price", "stock_quantity", "available", "last_updated",
+            "price", "stock_quantity", "available", "last_updated", "cover_url",
             "avg_rating", "review_count",
         ]
 
@@ -109,20 +109,36 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = ["payment_id", "transaction_id", "amount", "status", "paid_at"]
 
 
+class DeliveryEventSerializer(serializers.ModelSerializer):
+    """Шаг доставки. Какой сотрудник его отметил, покупателю не показываем."""
+
+    class Meta:
+        model = DeliveryEvent
+        fields = ["status", "changed_at"]
+
+
 class OrderSerializer(serializers.ModelSerializer):
-    customer_name = serializers.CharField(source="customer.full_name", read_only=True)
+    customer_name = serializers.CharField(source="contact_name", read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
     payments = PaymentSerializer(many=True, read_only=True)
     total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     delivery_fee = serializers.IntegerField(read_only=True)
     address = serializers.SerializerMethodField()
+    promo_code = serializers.CharField(source="promo_code.code", default=None, read_only=True)
+    delivery_status = serializers.SerializerMethodField()
+    delivery_events = DeliveryEventSerializer(many=True, read_only=True)
 
     class Meta:
         model = Order
         fields = [
             "order_id", "public_code", "customer_id", "customer_name", "order_date", "status",
             "reserved_until", "total", "delivery_fee", "items", "payments", "delivery_method", "address",
+            "promo_code", "discount_amount", "delivery_status", "delivery_events",
         ]
+
+    def get_delivery_status(self, order):
+        # До оплаты и после отмены доставки нет
+        return order.delivery_status if order.status == Order.Status.PAID else None
 
     def get_address(self, order):
         if not order.address_id:
@@ -189,6 +205,7 @@ class CreateOrderSerializer(serializers.Serializer):
     address = AddressInputSerializer(required=False)
     saved_address_id = serializers.IntegerField(required=False, min_value=1)
     save_address = serializers.BooleanField(required=False, default=False)
+    promo_code = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
 
     def validate(self, attrs):
         if not attrs.get("address") and not attrs.get("saved_address_id"):
@@ -196,6 +213,11 @@ class CreateOrderSerializer(serializers.Serializer):
         if attrs.get("address") and attrs.get("saved_address_id"):
             raise serializers.ValidationError({"address": "Choose a saved address or enter a new one."})
         return attrs
+
+
+class PromoCheckSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=20)
+    items = ItemInputSerializer(many=True, allow_empty=False)
 
 
 class PayOrderSerializer(serializers.Serializer):
@@ -230,7 +252,8 @@ class RegisterSerializer(serializers.Serializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField()
+    # Почта покупателя или логин сотрудника (demo_manager), поэтому не EmailField
+    email = serializers.CharField(max_length=254)
     password = serializers.CharField(write_only=True)
 
 class SupportRequestSerializer(serializers.Serializer):

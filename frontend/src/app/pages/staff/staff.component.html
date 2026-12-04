@@ -1,0 +1,144 @@
+<section class="page staff">
+  <header class="page-head staff-head">
+    <div>
+      <h1>{{ language.tr('Staff panel') }}</h1>
+      <p class="muted">{{ language.tr('Sales, deliveries, stock and support in one place.') }}</p>
+    </div>
+    <a class="btn btn-secondary" [href]="adminUrl" target="_blank" rel="noopener">{{ language.tr('Open the admin panel') }}</a>
+  </header>
+
+  @if (error()) {
+    <p class="alert alert-error">{{ language.tr(error()) }}</p>
+  }
+
+  @if (data(); as d) {
+    @if (d.sales; as s) {
+      <div class="staff-section-head">
+        <h2>{{ language.tr('Sales') }}</h2>
+        <label class="staff-month">
+          <span class="sp-label">{{ language.tr('Month') }}</span>
+          <input type="month" [value]="month()" (change)="changeMonth($any($event.target).value)" />
+        </label>
+      </div>
+      <div class="staff-tiles">
+        <div class="panel"><span class="muted small">{{ language.tr('Revenue') }}</span><strong>{{ s.summary.revenue | number: '1.0-0' }} ₸</strong></div>
+        <div class="panel"><span class="muted small">{{ language.tr('Paid orders') }}</span><strong>{{ s.summary.orders }}</strong></div>
+        <div class="panel"><span class="muted small">{{ language.tr('Books sold') }}</span><strong>{{ s.summary.books_sold }}</strong></div>
+        <div class="panel"><span class="muted small">{{ language.tr('Average order') }}</span><strong>{{ s.summary.average_order | number: '1.0-0' }} ₸</strong></div>
+      </div>
+
+      <div class="panel">
+        <h3>{{ language.tr('Revenue by month, ₸') }}</h3>
+        <div class="month-chart">
+          @for (m of s.by_month; track m.month) {
+            <div class="month-col">
+              <div class="month-plot">
+                <span class="small">{{ m.revenue | number: '1.0-0' }}</span>
+                <div class="month-bar" [style.height.%]="(m.revenue / maxMonthRevenue()) * 85"></div>
+              </div>
+              <span class="muted small">{{ m.month + '-01' | date: 'LLL yyyy':undefined:language.dateLocale() }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="staff-cols">
+        <div class="panel">
+          <h3>{{ language.tr('Book sales by category') }}</h3>
+          @for (c of s.categories; track c.category_name) {
+            <div class="cat-row">
+              <div class="cat-label">
+                <span>{{ language.category(c.category_name) }}</span>
+                <span>{{ c.revenue | number: '1.0-0' }} ₸ · {{ c.units_sold }} {{ language.tr('pcs.') }}</span>
+              </div>
+              <div class="cat-bar" [style.width.%]="(c.revenue / maxCategoryRevenue()) * 100"></div>
+            </div>
+          } @empty {
+            <p class="muted">{{ language.tr('No sales this month.') }}</p>
+          }
+        </div>
+        <div class="panel">
+          <h3>{{ language.tr('Best sellers') }}</h3>
+          @for (b of s.best_sellers; track b.product_id) {
+            <div class="line small"><span>{{ language.bookTitle(b.product_name) }}</span><strong>{{ b.copies_sold }} {{ language.tr('pcs.') }}</strong></div>
+          } @empty {
+            <p class="muted">{{ language.tr('No sales this month.') }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (d.delivery; as counts) {
+      <div class="staff-section-head"><h2>{{ language.tr('Deliveries') }}</h2></div>
+      <div class="staff-tabs">
+        @for (s of steps; track s) {
+          <button type="button" class="filters-btn" [class.filters-btn-on]="step() === s"
+                  [attr.aria-pressed]="step() === s" (click)="openStep(s)">
+            {{ language.tr(label(s)) }} ({{ counts[s] }})
+          </button>
+        }
+      </div>
+      @if (deliveryError()) {
+        <p class="alert alert-error">{{ language.tr(deliveryError()) }}</p>
+      }
+      <div class="staff-orders">
+      @for (o of orders(); track o.order_id) {
+        <div class="panel order-row">
+          <div>
+            <strong>{{ language.tr('Order #') }}{{ o.order_id }}</strong> · {{ o.customer_name }} {{ o.phone ? '· ' + o.phone : '' }}
+            <p class="muted small">{{ o.order_date | date: 'dd.MM.yyyy HH:mm':undefined:language.dateLocale() }} · {{ o.address }}</p>
+            <p class="small">{{ books(o) }}</p>
+          </div>
+          <div class="order-row-right">
+            <strong>{{ o.total | number: '1.0-0' }} ₸</strong>
+            @if (o.next_status) {
+              <button class="btn" type="button" [disabled]="movingId() !== null" (click)="move(o)">{{ moveLabel(o) }}</button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">{{ language.tr('No orders at this step.') }}</p>
+      }
+      </div>
+    }
+
+    @if (d.stock; as stock) {
+      <div class="staff-section-head"><h2>{{ language.tr('Stock') }}</h2></div>
+      <div class="staff-cols">
+        <div class="panel">
+          <h3>{{ language.tr('Running out') }}</h3>
+          <div class="staff-scroll">
+            @for (b of stock.low; track b.product_id) {
+              <div class="line small">
+                <span>{{ language.bookTitle(b.product_name) }}</span>
+                <span class="stock" [class.stock-low]="b.stock_quantity > 0" [class.stock-out]="b.stock_quantity === 0">
+                  {{ b.stock_quantity === 0 ? language.tr('Out of stock') : b.stock_quantity + ' ' + language.tr('pcs.') }}
+                </span>
+              </div>
+            } @empty {
+              <p class="muted">{{ language.tr('All books are in stock.') }}</p>
+            }
+          </div>
+        </div>
+        <div class="panel">
+          <h3>{{ language.tr('Customers are waiting for') }}</h3>
+          @for (b of stock.waiting; track b.product_id) {
+            <div class="line small"><span>{{ language.bookTitle(b.product_name) }}</span><strong>{{ b.waiting }}</strong></div>
+          } @empty {
+            <p class="muted">{{ language.tr('Nobody is waiting for a book.') }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (d.tickets; as t) {
+      <div class="staff-section-head"><h2>{{ language.tr('Support') }}</h2></div>
+      <div class="panel">
+        {{ language.tr('Open requests:') }} <strong>{{ t.open }}</strong>,
+        {{ language.tr('overdue:') }} <strong [class.stock-out]="t.overdue > 0">{{ t.overdue }}</strong>
+      </div>
+    }
+  } @else if (!error()) {
+    <p class="muted">{{ language.tr('Loading…') }}</p>
+  }
+</section>

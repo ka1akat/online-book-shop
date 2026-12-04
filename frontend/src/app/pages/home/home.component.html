@@ -42,9 +42,11 @@
           >
             <div class="sp-book-3d">
               <div class="sp-book-front">
-                <span class="sp-book-seal">#{{ index() + 1 }}</span>
-                <span class="sp-book-name">{{ language.bookTitle(b.product_name) }}</span>
-                <span class="sp-book-author">{{ language.authorName(b.author) }}</span>
+                <app-book-cover [book]="b">
+                  <span class="sp-book-seal">#{{ index() + 1 }}</span>
+                  <span class="sp-book-name">{{ language.bookTitle(b.product_name) }}</span>
+                  <span class="sp-book-author">{{ language.authorName(b.author) }}</span>
+                </app-book-cover>
               </div>
               <div class="sp-book-spine"><span>{{ language.bookTitle(b.product_name) }}</span></div>
               <div class="sp-book-pages"></div>
