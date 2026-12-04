@@ -8,8 +8,20 @@
   } @else {
     @if (book(); as b) {
       <div class="book-detail">
-        <div class="book-cover book-cover-big">
-          <app-book-cover [book]="b" />
+        <!-- Та же 3D-книга и тот же цвет, что на главной и в каталоге -->
+        <div class="book-detail-visual">
+          <div class="sp-book" [style.--cover]="cover(b.product_id)" role="img" [attr.aria-label]="language.bookTitle(b.product_name)">
+            <div class="sp-book-3d">
+              <div class="sp-book-front">
+                <app-book-cover [book]="b">
+                  <span class="sp-book-name">{{ language.bookTitle(b.product_name) }}</span>
+                  <span class="sp-book-author">{{ language.authorName(b.author) }}</span>
+                </app-book-cover>
+              </div>
+              <div class="sp-book-spine"><span>{{ language.bookTitle(b.product_name) }}</span></div>
+              <div class="sp-book-pages"></div>
+            </div>
+          </div>
         </div>
 
         <div class="book-detail-info">
@@ -42,7 +54,7 @@
             <app-stars [rating]="b.avg_rating" />
             @if (b.review_count > 0) {
               <strong>{{ b.avg_rating }}</strong>
-              <span class="muted">{{ b.review_count }} {{ language.tr('reviews') }}</span>
+              <span class="muted">{{ b.review_count }} {{ language.reviewsWord(b.review_count) }}</span>
             } @else {
               <span class="muted">{{ language.tr('No reviews yet') }}</span>
             }
@@ -73,7 +85,15 @@
           </div>
           @if (wishlistError()) { <p class="alert alert-error">{{ language.tr(wishlistError()) }}</p> }
           @if (cart.quantityOf(b.product_id) > 0) {
-            <a class="book-card-link" [routerLink]="auth.user() ? '/account/cart' : '/cart'">{{ language.tr('In cart') }}: {{ cart.quantityOf(b.product_id) }}</a>
+            <!-- Книга в корзине: [ − ] кол-во [ + ] и ссылка в корзину -->
+            <div class="book-cart-line">
+              <span class="sp-stepper">
+                <button type="button" (click)="cart.setQuantity(b, cart.quantityOf(b.product_id) - 1)" [attr.aria-label]="language.text('home.removeOne')">[ − ]</button>
+                <span class="sp-qty">{{ cart.quantityOf(b.product_id) }}</span>
+                <button type="button" (click)="cart.add(b)" [disabled]="!canAdd(b)" [attr.aria-label]="language.text('home.addOne')">[ + ]</button>
+              </span>
+              <a class="book-card-link" [routerLink]="auth.user() ? '/account/cart' : '/cart'">{{ language.tr('In cart') }} →</a>
+            </div>
           }
 
           <!-- FR-07: «Notify me» показывается только когда книги нет на складе -->

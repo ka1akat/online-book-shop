@@ -15,3 +15,12 @@ python manage.py seed_books --only-missing
 if [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
   python manage.py createsuperuser --no-input || true
 fi
+
+# 6. Демо-сотрудники для защиты (NFR-01): по одному на роль — demo_warehouse, demo_finance,
+#    demo_support, demo_manager, demo_admin. Пароль один для всех, он задаётся в
+#    Render -> online-book-shop-api -> Environment -> DEMO_EMPLOYEE_PASSWORD (в коде его нет).
+#    --reset при каждом деплое ставит пароль из переменной, поэтому сменить его можно в Render.
+if [ -n "$DEMO_EMPLOYEE_PASSWORD" ]; then
+  python manage.py seed_employees --password "$DEMO_EMPLOYEE_PASSWORD" --reset
+fi
+

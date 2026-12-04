@@ -12,31 +12,43 @@ export type ShopLanguage = 'en' | 'ru' | 'kk';
 
 const translations: Record<ShopLanguage, Record<string, string>> = {
   en: {
-    'nav.catalog': 'Catalog', 'nav.reviews': 'Shop reviews', 'nav.about': 'About us', 'nav.cart': 'Cart', 'nav.login': 'Log in', 'nav.language': 'Language',
+    'nav.topRated': 'Top rated', 'nav.catalog': 'Catalog', 'nav.reviews': 'Shop reviews', 'nav.about': 'About us', 'nav.cart': 'Cart', 'nav.login': 'Log in', 'nav.language': 'Language', 'nav.menu': 'Menu', 'nav.darkMode': 'Dark mode', 'nav.lightMode': 'Light mode',
     'home.title': 'What book are you looking for?', 'home.description': 'Novels, fairy tales, fantasy and self-development books. Browse the catalog and order online.', 'home.signup': 'Sign up', 'home.browse': 'Browse catalog',
     'catalog.title': 'Our books', 'catalog.subtitle': 'Browse by category and find your next book', 'catalog.all': 'All',
     'catalog.priceFrom': 'Price from, ₸', 'catalog.priceTo': 'Price to, ₸', 'catalog.any': 'Any', 'catalog.rating': 'Rating', 'catalog.anyRating': 'Any rating',
     'catalog.andUp': 'and up', 'catalog.sort': 'Sort by', 'catalog.default': 'Default', 'catalog.lowHigh': 'Price: low to high', 'catalog.highLow': 'Price: high to low',
     'catalog.topRated': 'Top rated', 'catalog.reset': 'Reset', 'catalog.reviews': 'reviews', 'catalog.noReviews': 'No reviews yet', 'catalog.outOfStock': 'Out of stock', 'catalog.inStock': 'in stock', 'catalog.only': 'Only', 'catalog.left': 'left',
     'catalog.noMatch': 'No books match these filters.', 'catalog.byReviews': "by our customers' reviews",
+    'home.topLabel': 'Top rated by our readers', 'home.toCatalog': 'Catalog', 'home.newHere': 'New here? Sign up', 'home.by': 'by', 'home.descriptionLabel': 'Description',
+    'home.rating': 'Rating', 'home.category': 'Category', 'home.year': 'Year', 'home.addToCart': 'Paperback - add to cart', 'home.inCart': 'In cart', 'home.notify': 'Out of stock - notify me',
+    'home.open': 'Open book', 'home.praise': 'Customer reviews', 'home.switch': 'Switch books', 'home.allReviews': 'All reviews of this book', 'home.noBookReviews': 'No customer reviews for this book yet.', 'home.writeReview': 'Write the first review', 'home.reader': 'Customer', 'home.onlyRating': 'Rated the book without a comment.', 'home.removeOne': 'Remove one from cart', 'home.addOne': 'Add one more', 'home.noDescription': 'One of the best rated books in our shop.',
+    'catalog.filters': 'Filters', 'catalog.shelf': 'Shelf', 'catalog.fullCatalogue': 'Full catalogue', 'catalog.grid': 'Grid', 'catalog.view': 'Catalog view', 'catalog.addToCart': 'Add to cart', 'catalog.removeFromCart': 'Remove from cart', 'catalog.openBook': 'Open book', 'catalog.close': 'Close', 'catalog.show': 'Show', 'catalog.books': 'books', 'catalog.categoryLabel': 'Category', 'catalog.price': 'Price, ₸',
   },
   ru: {
-    'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык',
+    'nav.topRated': 'Топ книг', 'nav.catalog': 'Каталог', 'nav.reviews': 'Отзывы о магазине', 'nav.about': 'О нас', 'nav.cart': 'Корзина', 'nav.login': 'Войти', 'nav.language': 'Язык', 'nav.menu': 'Меню', 'nav.darkMode': 'Тёмная тема', 'nav.lightMode': 'Светлая тема',
     'home.title': 'Какую книгу вы ищете?', 'home.description': 'Романы, сказки, фантастика и книги по саморазвитию. Смотрите каталог и заказывайте онлайн.', 'home.signup': 'Регистрация', 'home.browse': 'Открыть каталог',
     'catalog.title': 'Наши книги', 'catalog.subtitle': 'Выберите категорию и найдите следующую книгу', 'catalog.all': 'Все',
     'catalog.priceFrom': 'Цена от, ₸', 'catalog.priceTo': 'Цена до, ₸', 'catalog.any': 'любая', 'catalog.rating': 'Рейтинг', 'catalog.anyRating': 'Любой рейтинг',
     'catalog.andUp': 'и выше', 'catalog.sort': 'Сортировка', 'catalog.default': 'По умолчанию', 'catalog.lowHigh': 'Сначала дешевле', 'catalog.highLow': 'Сначала дороже',
     'catalog.topRated': 'Лучший рейтинг', 'catalog.reset': 'Сбросить', 'catalog.reviews': 'отзывов', 'catalog.noReviews': 'Пока нет отзывов', 'catalog.outOfStock': 'Нет в наличии', 'catalog.inStock': 'в наличии', 'catalog.only': 'Остаток', 'catalog.left': '',
     'catalog.noMatch': 'По этим фильтрам книги не найдены.', 'catalog.byReviews': 'по отзывам покупателей',
+    'home.topLabel': 'Лучшие по оценкам читателей', 'home.toCatalog': 'Каталог', 'home.newHere': 'Впервые здесь? Регистрация', 'home.by': '', 'home.descriptionLabel': 'Описание',
+    'home.rating': 'Рейтинг', 'home.category': 'Категория', 'home.year': 'Год', 'home.addToCart': 'Книга - в корзину', 'home.inCart': 'В корзине', 'home.notify': 'Нет в наличии - сообщить',
+    'home.open': 'Открыть книгу', 'home.praise': 'Отзывы покупателей', 'home.switch': 'Листать книги', 'home.allReviews': 'Все отзывы о книге', 'home.noBookReviews': 'Покупатели ещё не оставили отзывов об этой книге.', 'home.writeReview': 'Написать первый отзыв', 'home.reader': 'Покупатель', 'home.onlyRating': 'Поставил(а) оценку без комментария.', 'home.removeOne': 'Убрать одну из корзины', 'home.addOne': 'Добавить ещё одну', 'home.noDescription': 'Одна из лучших по оценкам книг нашего магазина.',
+    'catalog.filters': 'Фильтры', 'catalog.shelf': 'Полка', 'catalog.fullCatalogue': 'Весь каталог', 'catalog.grid': 'Сетка', 'catalog.view': 'Вид каталога', 'catalog.addToCart': 'В корзину', 'catalog.removeFromCart': 'Убрать из корзины', 'catalog.openBook': 'Открыть книгу', 'catalog.close': 'Закрыть', 'catalog.show': 'Показать', 'catalog.books': 'книг', 'catalog.categoryLabel': 'Категория', 'catalog.price': 'Цена, ₸',
   },
   kk: {
-    'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл',
+    'nav.topRated': 'Үздік кітаптар', 'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
     'home.title': 'Қандай кітап іздеп жүрсіз?', 'home.description': 'Романдар, ертегілер, қиял-ғажайып және өзін-өзі дамыту кітаптары. Каталогты қарап, онлайн тапсырыс беріңіз.', 'home.signup': 'Тіркелу', 'home.browse': 'Каталогты ашу',
     'catalog.title': 'Біздің кітаптар', 'catalog.subtitle': 'Санатты таңдап, келесі кітабыңызды табыңыз', 'catalog.all': 'Барлығы',
     'catalog.priceFrom': 'Бағасы, бастап ₸', 'catalog.priceTo': 'Бағасы, дейін ₸', 'catalog.any': 'кез келген', 'catalog.rating': 'Рейтингі', 'catalog.anyRating': 'Кез келген рейтинг',
     'catalog.andUp': 'және жоғары', 'catalog.sort': 'Сұрыптау', 'catalog.default': 'Әдепкі бойынша', 'catalog.lowHigh': 'Бағасы: арзандан қымбатқа', 'catalog.highLow': 'Бағасы: қымбаттан арзанға',
     'catalog.topRated': 'Үздік рейтинг', 'catalog.reset': 'Тазарту', 'catalog.reviews': 'пікір', 'catalog.noReviews': 'Әзірге пікір жоқ', 'catalog.outOfStock': 'Қоймада жоқ', 'catalog.inStock': 'қоймада бар', 'catalog.only': 'Қалды', 'catalog.left': '',
     'catalog.noMatch': 'Бұл сүзгілер бойынша кітап табылмады.', 'catalog.byReviews': 'оқырмандардың пікірлері бойынша',
+    'home.topLabel': 'Оқырмандар бағасы бойынша үздік', 'home.toCatalog': 'Каталог', 'home.newHere': 'Алғаш келдіңіз бе? Тіркелу', 'home.by': '', 'home.descriptionLabel': 'Сипаттама',
+    'home.rating': 'Рейтинг', 'home.category': 'Санат', 'home.year': 'Жылы', 'home.addToCart': 'Кітап - себетке', 'home.inCart': 'Себетте', 'home.notify': 'Қоймада жоқ - хабарлау',
+    'home.open': 'Кітапты ашу', 'home.praise': 'Сатып алушылар пікірі', 'home.switch': 'Кітаптарды ауыстыру', 'home.allReviews': 'Кітап туралы барлық пікірлер', 'home.noBookReviews': 'Бұл кітап туралы әзірге пікір жоқ.', 'home.writeReview': 'Бірінші пікір жазу', 'home.reader': 'Сатып алушы', 'home.onlyRating': 'Пікірсіз баға қойды.', 'home.removeOne': 'Себеттен біреуін алып тастау', 'home.addOne': 'Тағы біреуін қосу', 'home.noDescription': 'Дүкеніміздегі ең жоғары бағаланған кітаптардың бірі.',
+    'catalog.filters': 'Сүзгілер', 'catalog.shelf': 'Сөре', 'catalog.fullCatalogue': 'Толық каталог', 'catalog.grid': 'Тор', 'catalog.view': 'Каталог көрінісі', 'catalog.addToCart': 'Себетке', 'catalog.removeFromCart': 'Себеттен алып тастау', 'catalog.openBook': 'Кітапты ашу', 'catalog.close': 'Жабу', 'catalog.show': 'Көрсету', 'catalog.books': 'кітап', 'catalog.categoryLabel': 'Санат', 'catalog.price': 'Бағасы, ₸',
   },
 };
 
@@ -335,6 +347,36 @@ Object.assign(authorNames, CATALOG_AUTHORS);
 Object.assign(phrases.ru, STAFF_PHRASES, CATALOG_PHRASES.ru);
 Object.assign(phrases.kk, CATALOG_PHRASES.kk);
 
+// Личный кабинет в виде книги (оглавление и полки)
+Object.assign(phrases.ru, {
+  'Contents': 'Оглавление', 'Chapter': 'Глава', 'Open': 'Открыть', 'Bought': 'Купленные', 'Waiting list': 'Лист ожидания',
+  'In cart': 'В корзине', 'My': 'Моя', 'Hello, reader!': 'Здравствуйте, читатель!', 'Welcome to': 'Добро пожаловать в',
+  'Log in or sign up to save books, follow your orders and get books picked for you.': 'Войдите или зарегистрируйтесь, чтобы сохранять книги, следить за заказами и получать подборки для вас.',
+  'Log in': 'Войти', 'Sign up': 'Регистрация', 'Continue as guest': 'Продолжить как гость', 'Click to open': 'Нажмите, чтобы открыть', 'Open the book': 'Открыть книгу',
+  'Dear reader,': 'Дорогой читатель,', 'Welcome back!': 'С возвращением!', 'Hello,': 'Привет,', 'Top rated': 'Топ книг',
+  'Your shelf, your orders and books picked for you are waiting.': 'Ваша полка, заказы и подборка книг уже ждут вас.', 'Catalog': 'Каталог', 'meet': 'знакомьтесь:', "It's a bookshop that": 'Это книжный магазин, который',
+  'actually': 'правда', 'feels like a library at home': 'похож на домашнюю библиотеку', 'Change photo': 'Изменить фото', 'Add photo': 'Добавить фото', 'Remove': 'Удалить',
+  'Please choose an image file.': 'Выберите файл с картинкой.', 'Could not read the photo.': 'Не удалось открыть фото.',
+  'Could not save the photo. Try again.': 'Не удалось сохранить фото. Попробуйте ещё раз.',
+  'No saved books yet - find one in the catalog →': 'Сохранённых книг пока нет - найдите в каталоге →',
+  'No paid orders yet - your books will stand here →': 'Оплаченных заказов пока нет - ваши книги будут стоять здесь →',
+  'Not waiting for any book →': 'Вы не ждёте ни одну книгу →', 'The cart is empty →': 'Корзина пуста →',
+});
+Object.assign(phrases.kk, {
+  'Contents': 'Мазмұны', 'Chapter': 'Тарау', 'Open': 'Ашу', 'Bought': 'Сатып алынған', 'Waiting list': 'Күту тізімі',
+  'In cart': 'Себетте', 'My': 'Менің', 'Hello, reader!': 'Сәлем, оқырман!', 'Welcome to': 'Қош келдіңіз:',
+  'Log in or sign up to save books, follow your orders and get books picked for you.': 'Кітаптарды сақтау, тапсырыстарды бақылау және сізге арналған іріктемелер алу үшін кіріңіз немесе тіркеліңіз.',
+  'Log in': 'Кіру', 'Sign up': 'Тіркелу', 'Continue as guest': 'Қонақ ретінде жалғастыру', 'Click to open': 'Ашу үшін басыңыз', 'Open the book': 'Кітапты ашу',
+  'Dear reader,': 'Құрметті оқырман,', 'Welcome back!': 'Қайта қош келдіңіз!', 'Hello,': 'Сәлем,', 'Top rated': 'Үздік кітаптар',
+  'Your shelf, your orders and books picked for you are waiting.': 'Сөреңіз, тапсырыстарыңыз және сізге арналған кітаптар күтіп тұр.', 'Catalog': 'Каталог', 'meet': 'танысыңыз:', "It's a bookshop that": 'Бұл кітап дүкені',
+  'actually': 'шынымен', 'feels like a library at home': 'үйдегі кітапханаға ұқсайды', 'Change photo': 'Фотоны өзгерту', 'Add photo': 'Фото қосу', 'Remove': 'Жою',
+  'Please choose an image file.': 'Сурет файлын таңдаңыз.', 'Could not read the photo.': 'Фотоны ашу мүмкін болмады.',
+  'Could not save the photo. Try again.': 'Фотоны сақтау мүмкін болмады. Қайта көріңіз.',
+  'No saved books yet - find one in the catalog →': 'Сақталған кітап әзірге жоқ - каталогтан табыңыз →',
+  'No paid orders yet - your books will stand here →': 'Төленген тапсырыс әзірге жоқ - кітаптарыңыз осында тұрады →',
+  'Not waiting for any book →': 'Ешбір кітапты күтпейсіз →', 'The cart is empty →': 'Себет бос →',
+});
+
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private title = inject(Title);
@@ -358,6 +400,18 @@ export class LanguageService {
     localStorage.setItem(this.storageKey, value);
     document.documentElement.lang = value;
     this.updateTitle();
+  }
+
+  /** «1 review / 2 reviews», «1 отзыв / 3 отзыва / 5 отзывов» — правильное окончание по числу */
+  reviewsWord(count: number | null | undefined): string {
+    const n = Math.abs(count ?? 0);
+    if (this.current() === 'ru') {
+      const last = n % 10, lastTwo = n % 100;
+      if (last === 1 && lastTwo !== 11) return 'отзыв';
+      if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'отзыва';
+      return 'отзывов';
+    }
+    return n === 1 ? 'review' : 'reviews';
   }
 
   text(key: string): string {

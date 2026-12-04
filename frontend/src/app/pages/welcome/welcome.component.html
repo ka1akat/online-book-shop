@@ -1,0 +1,109 @@
+<section class="wb-scene" [class.wb-open]="open()">
+  <span class="sp-label wb-top">[ Online Book Shop ]</span>
+
+  <!-- Слева: приветствие, как на обложке журнала -->
+  <div class="wb-hero" [attr.aria-hidden]="open()">
+    <span class="wb-hand wb-dear">{{ language.tr('Dear reader,') }}</span>
+    <h1 class="wb-hero-title">{{ language.tr('meet') }}<br />Online Book Shop</h1>
+    <p class="wb-hero-text">
+      {{ language.tr("It's a bookshop that") }} <span class="wb-hand wb-accent">{{ language.tr('actually') }}</span>
+      {{ language.tr('feels like a library at home') }}
+    </p>
+    <button type="button" class="wb-dibs" (click)="openBook()">{{ language.tr('Open the book') }}</button>
+    <span class="wb-hero-note">{{ language.tr('Novels, fairy tales, fantasy and self-development books.') }}</span>
+  </div>
+
+  <div class="wb-book" (click)="openBook()" [attr.aria-label]="language.tr('Open the book')" role="img">
+    <!-- Правая страница: приглашение -->
+    <div class="wb-page wb-page-right">
+      <div class="wb-page-inner" (click)="$event.stopPropagation()">
+        <svg class="wb-sprig" viewBox="0 0 120 60" aria-hidden="true">
+          <path d="M5 50 C40 45 70 30 115 8" fill="none" stroke="#6d8a5a" stroke-width="1.6"/>
+          <ellipse cx="40" cy="40" rx="10" ry="4" transform="rotate(-25 40 40)" fill="#7fa36a"/>
+          <ellipse cx="70" cy="28" rx="10" ry="4" transform="rotate(-35 70 28)" fill="#7fa36a"/>
+          <g transform="translate(100 14)"><circle r="3" fill="#e7c36b"/>
+            <ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf"/><ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(72)"/>
+            <ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(144)"/><ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(216)"/>
+            <ellipse rx="4" ry="8" cy="-7" fill="#fff" stroke="#e8e0cf" transform="rotate(288)"/><circle r="3" fill="#e7c36b"/></g>
+        </svg>
+        @if (auth.user(); as user) {
+          <!-- Уже вошёл: приветствие и дорога в магазин -->
+          <span class="wb-hello">{{ language.tr('Welcome back!') }}</span>
+          <h1 class="wb-title">{{ language.tr('Hello,') }}<br />{{ firstName(user.full_name) }}</h1>
+          <p class="wb-text">{{ language.tr('Your shelf, your orders and books picked for you are waiting.') }}</p>
+          <div class="wb-actions">
+            <button type="button" class="btn" (click)="go('/')">{{ language.tr('Top rated') }}</button>
+            <button type="button" class="btn btn-secondary" (click)="go('/account')">{{ language.tr('My account') }}</button>
+          </div>
+          <button type="button" class="wb-guest" (click)="go('/catalog')">[ {{ language.tr('Catalog') }} → ]</button>
+        } @else {
+          <span class="wb-hello">{{ language.tr('Hello, reader!') }}</span>
+          <h1 class="wb-title">{{ language.tr('Welcome to') }}<br />Online Book Shop</h1>
+          <p class="wb-text">{{ language.tr('Log in or sign up to save books, follow your orders and get books picked for you.') }}</p>
+          <div class="wb-actions">
+            <button type="button" class="btn" (click)="go('/login')">{{ language.tr('Log in') }}</button>
+            <button type="button" class="btn btn-secondary" (click)="go('/register')">{{ language.tr('Sign up') }}</button>
+          </div>
+          <button type="button" class="wb-guest" (click)="go('/')">[ {{ language.tr('Continue as guest') }} → ]</button>
+        }
+      </div>
+    </div>
+
+    <!-- Обложка: лицевая сторона (узор и цветы) и обратная (форзац = левая страница) -->
+    <div class="wb-cover">
+      <div class="wb-cover-front">
+        <svg viewBox="0 0 360 500" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <pattern id="wb-lace" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="12" cy="12" r="7" fill="none" stroke="#b99556" stroke-width="1"/>
+              <circle cx="0" cy="0" r="7" fill="none" stroke="#b99556" stroke-width="1"/>
+              <circle cx="24" cy="24" r="7" fill="none" stroke="#b99556" stroke-width="1"/>
+              <circle cx="24" cy="0" r="7" fill="none" stroke="#b99556" stroke-width="1"/>
+              <circle cx="0" cy="24" r="7" fill="none" stroke="#b99556" stroke-width="1"/>
+              <circle cx="12" cy="12" r="1.6" fill="#c9a764"/>
+            </pattern>
+            <pattern id="wb-vine" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M0 20 C10 5 30 35 40 20" fill="none" stroke="#c4a160" stroke-width="1.2"/>
+              <path d="M20 0 C35 10 5 30 20 40" fill="none" stroke="#c4a160" stroke-width="1.2"/>
+              <circle cx="20" cy="20" r="2" fill="#c9a764"/>
+            </pattern>
+          </defs>
+          <rect x="18" y="18" width="324" height="464" rx="6" fill="url(#wb-lace)" opacity=".9"/>
+          <rect x="18" y="18" width="324" height="464" rx="6" fill="none" stroke="#b08a48" stroke-width="2.5"/>
+          <rect x="30" y="30" width="300" height="440" rx="4" fill="none" stroke="#c9a764" stroke-width="1"/>
+          <rect x="60" y="70" width="240" height="360" rx="3" fill="url(#wb-vine)" opacity=".85"/>
+          <rect x="60" y="70" width="240" height="360" rx="3" fill="none" stroke="#b08a48" stroke-width="2"/>
+          <path d="M180 82 l10 14 -10 14 -10 -14z M180 418 l10 -14 -10 -14 -10 14z" fill="#c9a764"/>
+          <!-- Букет белых цветов -->
+          <g transform="translate(180 250)">
+            <g fill="#6f9460">
+              <path d="M0 0 C-50 -20 -80 -10 -96 6 C-70 14 -40 12 0 0z"/>
+              <path d="M0 0 C50 -24 82 -14 98 2 C72 12 40 12 0 0z"/>
+              <path d="M0 0 C-30 30 -40 58 -30 82 C-14 62 -6 34 0 0z"/>
+              <path d="M0 0 C34 28 48 56 40 80 C22 60 10 32 0 0z"/>
+              <path d="M0 0 C-20 -40 -14 -70 4 -88 C12 -62 10 -34 0 0z"/>
+              <path d="M0 0 C-60 10 -84 34 -86 52 C-60 44 -34 30 0 0z"/>
+            </g>
+            <g stroke="#e3dccb" stroke-width="1">
+              <g transform="translate(-30 -8)"><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(72)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(144)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(216)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(288)"/><circle r="9" fill="#e7c36b" stroke="#d5ab4c"/></g>
+              <g transform="translate(36 10) scale(.9)"><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(72)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(144)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(216)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(288)"/><circle r="9" fill="#e7c36b" stroke="#d5ab4c"/></g>
+              <g transform="translate(-4 48) scale(.6)"><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(72)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(144)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(216)"/><ellipse rx="13" ry="24" cy="-20" fill="#fffdf7" transform="rotate(288)"/><circle r="9" fill="#e7c36b" stroke="#d5ab4c"/></g>
+              <ellipse cx="-70" cy="-30" rx="9" ry="13" fill="#fffdf7" transform="rotate(-30 -70 -30)"/>
+              <ellipse cx="72" cy="-34" rx="9" ry="13" fill="#fffdf7" transform="rotate(30 72 -34)"/>
+              <ellipse cx="-56" cy="40" rx="8" ry="12" fill="#fffdf7" transform="rotate(-50 -56 40)"/>
+              <ellipse cx="60" cy="52" rx="8" ry="12" fill="#fffdf7" transform="rotate(40 60 52)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="wb-cover-back">
+        <div class="wb-endpaper"></div>
+        <div class="wb-bookplate">
+          <span class="sp-label">[ Ex libris ]</span>
+          <strong>Online Book Shop</strong>
+          <span>KBTU · 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

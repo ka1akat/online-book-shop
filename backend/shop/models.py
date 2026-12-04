@@ -51,6 +51,9 @@ class Customer(models.Model):
     favorite_categories = models.ManyToManyField(
         "Category", blank=True, related_name="fans", db_table="customer_favorite_categories"
     )
+    # Фото покупателя для кабинета. Хранится прямо в базе как data URL (маленькая JPEG до ~100 КБ):
+    # на бесплатном Render файлы на диске стираются при каждом перезапуске, а база остаётся.
+    avatar = models.TextField(blank=True, default="")
 
     class Meta:
         db_table = "customers"

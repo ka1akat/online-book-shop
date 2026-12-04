@@ -1,0 +1,963 @@
+[
+{
+  "model": "shop.category",
+  "pk": 1,
+  "fields": {
+    "category_name": "Personal Development",
+    "description": "Practical books about habits, focus and personal growth."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 2,
+  "fields": {
+    "category_name": "Children's Books",
+    "description": "Stories for young readers — and for the grown-ups who read with them."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 3,
+  "fields": {
+    "category_name": "Literature",
+    "description": "Great novels of Kazakh and Central Asian writers."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 4,
+  "fields": {
+    "category_name": "Fiction",
+    "description": "Dystopias and science fiction that make you look at today's world differently."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 6,
+  "fields": {
+    "category_name": "Fantasy",
+    "description": "Magic, dragons and other worlds."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 7,
+  "fields": {
+    "category_name": "Classics",
+    "description": "World classics that every reader comes back to."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 8,
+  "fields": {
+    "category_name": "Mystery & Thriller",
+    "description": "Detectives, puzzles and stories you can't put down."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 9,
+  "fields": {
+    "category_name": "Popular Science",
+    "description": "Big scientific ideas explained for everyone."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 10,
+  "fields": {
+    "category_name": "History",
+    "description": "How humanity got to where it is today."
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 11,
+  "fields": {
+    "category_name": "Business",
+    "description": "Money, startups and how companies are built."
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1001",
+  "fields": {
+    "cover_url": "/covers/P-1001.jpg",
+    "product_name": "Atomic Habits",
+    "author": "James Clear",
+    "description": "James Clear explains how small routines can build into lasting change. The book follows a practical four-step framework—make it obvious, attractive, easy, and satisfying—to help readers build helpful habits and reduce unwanted ones. It combines research from biology, psychology, and neuroscience with everyday examples and exercises for shaping routines and the environment around them.",
+    "page_count": 320,
+    "edition_info": "Avery hardcover edition",
+    "available_languages": [
+      "English"
+    ],
+    "publication_year": 2018,
+    "genre": "Self-development",
+    "category": 1,
+    "price": "6500.00",
+    "stock_quantity": 0,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1002",
+  "fields": {
+    "cover_url": "/covers/P-1002.jpg",
+    "product_name": "The Little Prince",
+    "author": "Antoine de Saint-Exupery",
+    "description": "A pilot makes an emergency landing in the Sahara and meets a mysterious boy from a tiny asteroid. As the Little Prince tells the story of his travels and the people he met on other planets, the pilot learns about the prince's rose and his journey to Earth. Their friendship frames a fable about seeing beyond appearances, caring for others, and understanding what matters.",
+    "page_count": 96,
+    "edition_info": "Penguin Random House hardcover edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1943,
+    "genre": "Fairy tale",
+    "category": 2,
+    "price": "3000.00",
+    "stock_quantity": 25,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1003",
+  "fields": {
+    "cover_url": "/covers/P-1003.jpg",
+    "product_name": "Abai Zholy",
+    "author": "Mukhtar Auezov",
+    "description": "This historical novel follows Abai from childhood into adulthood on the Kazakh steppe. Through his relationships with family, poets, and community leaders, the story depicts the traditions, conflicts, and social changes of nineteenth-century Kazakh society. The work is an epic published in multiple books and volumes; the total page count depends on the edition.",
+    "page_count": null,
+    "edition_info": "Four-part epic; page count varies by edition",
+    "available_languages": [
+      "Kazakh",
+      "Russian"
+    ],
+    "publication_year": 1942,
+    "genre": "Novel",
+    "category": 3,
+    "price": "4500.00",
+    "stock_quantity": 8,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1004",
+  "fields": {
+    "cover_url": "/covers/P-1004.jpg",
+    "product_name": "1984",
+    "author": "George Orwell",
+    "description": "Winston Smith works at the Ministry of Truth, where he alters old records to match the ruling Party's version of events. In a society shaped by surveillance, propaganda, and fear, he begins a private diary and forms a forbidden relationship with Julia. His search for truth and personal freedom brings him into conflict with the system that controls everyday life.",
+    "page_count": 352,
+    "edition_info": "Signet mass-market paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1949,
+    "genre": "Dystopia",
+    "category": 4,
+    "price": "5000.00",
+    "stock_quantity": 7,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1005",
+  "fields": {
+    "cover_url": "/covers/P-1005.jpg",
+    "product_name": "Harry Potter and the Sorcerer's Stone",
+    "author": "J. K. Rowling",
+    "description": "On his eleventh birthday, Harry Potter discovers that he is a wizard and leaves his unhappy home to study at Hogwarts. He makes friends with Ron and Hermione, learns about his parents, and encounters a mystery surrounding the Sorcerer's Stone. The first story follows Harry through his first year at the school as he and his friends try to uncover what is being hidden.",
+    "page_count": 336,
+    "edition_info": "Scholastic paperback edition (Sorcerer's Stone title)",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1997,
+    "genre": "Fantasy",
+    "category": 6,
+    "price": "7000.00",
+    "stock_quantity": 15,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1006",
+  "fields": {
+    "cover_url": "/covers/P-1006.jpg",
+    "product_name": "The 7 Habits of Highly Effective People",
+    "author": "Stephen R. Covey",
+    "description": "Stephen Covey describes seven habits that move a person from dependence to independence and then to working well with others. Instead of quick tricks, the book focuses on values, priorities and long-term character.",
+    "page_count": 432,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1989,
+    "genre": "Self-development",
+    "category": 1,
+    "price": "7200.00",
+    "stock_quantity": 12,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1007",
+  "fields": {
+    "cover_url": "/covers/P-1007.jpg",
+    "product_name": "Deep Work",
+    "author": "Cal Newport",
+    "description": "Cal Newport argues that the ability to concentrate without distraction is becoming rare and valuable. He explains how to plan focused work, cut down on shallow tasks and train attention like a skill.",
+    "page_count": 304,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 2016,
+    "genre": "Productivity",
+    "category": 1,
+    "price": "6200.00",
+    "stock_quantity": 6,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1008",
+  "fields": {
+    "cover_url": "/covers/P-1008.jpg",
+    "product_name": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "description": "Alice follows a White Rabbit down a rabbit hole and finds herself in a strange world of talking animals, a Mad Hatter's tea party and a Queen who shouts \"Off with their heads!\". A playful story full of wordplay and nonsense.",
+    "page_count": 192,
+    "edition_info": "Illustrated hardcover edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1865,
+    "genre": "Fairy tale",
+    "category": 2,
+    "price": "3500.00",
+    "stock_quantity": 18,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1009",
+  "fields": {
+    "cover_url": "/covers/P-1009.jpg",
+    "product_name": "Charlotte's Web",
+    "author": "E. B. White",
+    "description": "Wilbur the pig is saved from an early end by his friend Charlotte, a clever spider who writes words in her web. A warm story about friendship, loyalty and growing up.",
+    "page_count": 192,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English"
+    ],
+    "publication_year": 1952,
+    "genre": "Children's story",
+    "category": 2,
+    "price": "3800.00",
+    "stock_quantity": 9,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1010",
+  "fields": {
+    "cover_url": "/covers/P-1010.jpg",
+    "product_name": "The Nomads",
+    "author": "Ilyas Esenberlin",
+    "description": "An epic trilogy about the history of the Kazakh Khanate — from its founding to the struggle for independence. Khans, warriors and ordinary people of the steppe live through centuries of wars, alliances and hope.",
+    "page_count": null,
+    "edition_info": "Trilogy; page count varies by edition",
+    "available_languages": [
+      "Kazakh",
+      "Russian"
+    ],
+    "publication_year": 1976,
+    "genre": "Historical novel",
+    "category": 3,
+    "price": "5800.00",
+    "stock_quantity": 5,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1011",
+  "fields": {
+    "cover_url": "/covers/P-1011.jpg",
+    "product_name": "The Day Lasts More Than a Hundred Years",
+    "author": "Chingiz Aitmatov",
+    "description": "A railway worker at a remote steppe junction travels across the desert to bury an old friend. His journey mixes memories of his life, the ancient legend of the mankurt and a story about contact with another civilisation.",
+    "page_count": 352,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "Russian",
+      "Kazakh"
+    ],
+    "publication_year": 1980,
+    "genre": "Novel",
+    "category": 3,
+    "price": "4900.00",
+    "stock_quantity": 0,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1012",
+  "fields": {
+    "cover_url": "/covers/P-1012.jpg",
+    "product_name": "Brave New World",
+    "author": "Aldous Huxley",
+    "description": "In the World State people are made in laboratories, sorted into castes and kept happy with entertainment and a drug called soma. When an outsider arrives from a reservation, the perfect society starts to look less perfect.",
+    "page_count": 288,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1932,
+    "genre": "Dystopia",
+    "category": 4,
+    "price": "5200.00",
+    "stock_quantity": 11,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1013",
+  "fields": {
+    "cover_url": "/covers/P-1013.jpg",
+    "product_name": "Fahrenheit 451",
+    "author": "Ray Bradbury",
+    "description": "Guy Montag is a fireman whose job is to burn books. After meeting a curious young neighbour he begins to question his work and secretly reads the books he should destroy.",
+    "page_count": 256,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1953,
+    "genre": "Science fiction",
+    "category": 4,
+    "price": "4600.00",
+    "stock_quantity": 14,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1014",
+  "fields": {
+    "cover_url": "/covers/P-1014.jpg",
+    "product_name": "The Hobbit",
+    "author": "J. R. R. Tolkien",
+    "description": "Bilbo Baggins, a hobbit who loves a quiet life, is pulled into an adventure with a wizard and thirteen dwarves. On the way to a dragon's treasure he meets trolls, elves and a creature named Gollum.",
+    "page_count": 310,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1937,
+    "genre": "Fantasy",
+    "category": 6,
+    "price": "6800.00",
+    "stock_quantity": 10,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1015",
+  "fields": {
+    "cover_url": "/covers/P-1015.jpg",
+    "product_name": "A Wizard of Earthsea",
+    "author": "Ursula K. Le Guin",
+    "description": "A gifted boy named Ged goes to a school of wizards and, out of pride, releases a dark shadow into the world. To survive he must stop running and face it.",
+    "page_count": 183,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1968,
+    "genre": "Fantasy",
+    "category": 6,
+    "price": "5400.00",
+    "stock_quantity": 4,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1016",
+  "fields": {
+    "cover_url": "/covers/P-1016.jpg",
+    "product_name": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "description": "Elizabeth Bennet is clever, quick and not afraid to speak her mind. Her meetings with the proud Mr Darcy turn into a story about first impressions, family and changing your opinion.",
+    "page_count": 432,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1813,
+    "genre": "Classic novel",
+    "category": 7,
+    "price": "4200.00",
+    "stock_quantity": 16,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1017",
+  "fields": {
+    "cover_url": "/covers/P-1017.jpg",
+    "product_name": "Crime and Punishment",
+    "author": "Fyodor Dostoevsky",
+    "description": "A poor former student in St Petersburg commits a crime, convinced that some people stand above ordinary rules. The novel follows his fear, guilt and the inner struggle that comes after.",
+    "page_count": 576,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "Russian",
+      "English"
+    ],
+    "publication_year": 1866,
+    "genre": "Classic novel",
+    "category": 7,
+    "price": "5600.00",
+    "stock_quantity": 8,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1018",
+  "fields": {
+    "cover_url": "/covers/P-1018.jpg",
+    "product_name": "The Master and Margarita",
+    "author": "Mikhail Bulgakov",
+    "description": "A mysterious foreign professor and his strange companions arrive in 1930s Moscow and turn the city upside down. Alongside runs the story of a writer, the woman who loves him and his novel about Pontius Pilate.",
+    "page_count": 448,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "Russian",
+      "English"
+    ],
+    "publication_year": 1967,
+    "genre": "Classic novel",
+    "category": 7,
+    "price": "5900.00",
+    "stock_quantity": 13,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1019",
+  "fields": {
+    "cover_url": "/covers/P-1019.jpg",
+    "product_name": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "description": "A legend about a giant hound haunts the Baskerville family on the moors of Devon. Sherlock Holmes and Dr Watson must find out whether the danger is supernatural or very human.",
+    "page_count": 256,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1902,
+    "genre": "Detective",
+    "category": 8,
+    "price": "3900.00",
+    "stock_quantity": 20,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1020",
+  "fields": {
+    "cover_url": "/covers/P-1020.jpg",
+    "product_name": "Murder on the Orient Express",
+    "author": "Agatha Christie",
+    "description": "A snowdrift stops the famous train, and in the morning one of the passengers is found dead. Detective Hercule Poirot has a carriage full of suspects — and each of them has an alibi.",
+    "page_count": 256,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1934,
+    "genre": "Detective",
+    "category": 8,
+    "price": "4400.00",
+    "stock_quantity": 7,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1021",
+  "fields": {
+    "cover_url": "/covers/P-1021.jpg",
+    "product_name": "The Da Vinci Code",
+    "author": "Dan Brown",
+    "description": "A murder in the Louvre leaves behind a trail of codes hidden in famous works of art. Professor Robert Langdon and cryptologist Sophie Neveu race across Paris and London to solve the puzzle.",
+    "page_count": 489,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 2003,
+    "genre": "Thriller",
+    "category": 8,
+    "price": "5300.00",
+    "stock_quantity": 3,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1022",
+  "fields": {
+    "cover_url": "/covers/P-1022.jpg",
+    "product_name": "A Brief History of Time",
+    "author": "Stephen Hawking",
+    "description": "Stephen Hawking explains the Big Bang, black holes and the nature of time with almost no formulas. A classic introduction to how physicists think about the universe.",
+    "page_count": 212,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1988,
+    "genre": "Popular science",
+    "category": 9,
+    "price": "6100.00",
+    "stock_quantity": 9,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1023",
+  "fields": {
+    "cover_url": "/covers/P-1023.jpg",
+    "product_name": "Cosmos",
+    "author": "Carl Sagan",
+    "description": "Carl Sagan takes the reader on a journey from the origin of life on Earth to distant galaxies. The book tells the story of science and of the people who made its discoveries.",
+    "page_count": 396,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1980,
+    "genre": "Popular science",
+    "category": 9,
+    "price": "6900.00",
+    "stock_quantity": 0,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1024",
+  "fields": {
+    "cover_url": "/covers/P-1024.jpg",
+    "product_name": "Sapiens: A Brief History of Humankind",
+    "author": "Yuval Noah Harari",
+    "description": "How did one ordinary species of human come to rule the planet? Harari walks through the cognitive, agricultural and scientific revolutions and asks what they mean for our happiness.",
+    "page_count": 464,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian",
+      "Kazakh"
+    ],
+    "publication_year": 2011,
+    "genre": "History",
+    "category": 10,
+    "price": "7500.00",
+    "stock_quantity": 15,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1025",
+  "fields": {
+    "cover_url": "/covers/P-1025.jpg",
+    "product_name": "Guns, Germs, and Steel",
+    "author": "Jared Diamond",
+    "description": "Why did some societies develop writing, technology and empires earlier than others? Jared Diamond looks for the answer in geography, farming and the spread of diseases.",
+    "page_count": 480,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1997,
+    "genre": "History",
+    "category": 10,
+    "price": "7300.00",
+    "stock_quantity": 5,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1026",
+  "fields": {
+    "cover_url": "/covers/P-1026.jpg",
+    "product_name": "Rich Dad Poor Dad",
+    "author": "Robert T. Kiyosaki",
+    "description": "The author compares the money lessons of his two \"dads\" — his own father and his best friend's father. A simple book about assets, liabilities and why financial literacy matters.",
+    "page_count": 336,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian",
+      "Kazakh"
+    ],
+    "publication_year": 1997,
+    "genre": "Finance",
+    "category": 11,
+    "price": "5000.00",
+    "stock_quantity": 22,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1027",
+  "fields": {
+    "cover_url": "/covers/P-1027.jpg",
+    "product_name": "Zero to One",
+    "author": "Peter Thiel",
+    "description": "Peter Thiel explains why the best startups create something truly new instead of copying what already exists. Notes on monopolies, founders and thinking about the future.",
+    "page_count": 224,
+    "edition_info": "Hardcover edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 2014,
+    "genre": "Business",
+    "category": 11,
+    "price": "6400.00",
+    "stock_quantity": 6,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1028",
+  "fields": {
+    "cover_url": "/covers/P-1028.jpg",
+    "product_name": "How to Win Friends and Influence People",
+    "author": "Dale Carnegie",
+    "description": "Dale Carnegie shares simple rules for talking to people, making a good impression and solving conflicts without arguments. One of the best-known books about communication.",
+    "page_count": 288,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian",
+      "Kazakh"
+    ],
+    "publication_year": 1936,
+    "genre": "Self-development",
+    "category": 1,
+    "price": "4800.00",
+    "stock_quantity": 17,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1029",
+  "fields": {
+    "cover_url": "/covers/P-1029.jpg",
+    "product_name": "Winnie-the-Pooh",
+    "author": "A. A. Milne",
+    "description": "A bear of very little brain, his friend Piglet and the other animals of the Hundred Acre Wood go looking for honey, hunt for Heffalumps and celebrate birthdays. Gentle stories for reading aloud.",
+    "page_count": 176,
+    "edition_info": "Illustrated hardcover edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1926,
+    "genre": "Children's story",
+    "category": 2,
+    "price": "3400.00",
+    "stock_quantity": 21,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1030",
+  "fields": {
+    "cover_url": "/covers/P-1030.jpg",
+    "product_name": "Pippi Longstocking",
+    "author": "Astrid Lindgren",
+    "description": "Pippi is nine, lives alone with a horse and a monkey and is the strongest girl in the world. Her neighbours Tommy and Annika discover that life next to Pippi is never boring.",
+    "page_count": 160,
+    "edition_info": "Illustrated hardcover edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1945,
+    "genre": "Children's story",
+    "category": 2,
+    "price": "3600.00",
+    "stock_quantity": 10,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1031",
+  "fields": {
+    "cover_url": "/covers/P-1031.jpg",
+    "product_name": "The White Ship",
+    "author": "Chingiz Aitmatov",
+    "description": "A lonely boy lives with his grandfather at a forest outpost in the mountains and believes in the legend of the Horned Mother Deer. He dreams of turning into a fish and swimming to the white ship where his father may be.",
+    "page_count": 192,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "Russian",
+      "Kazakh"
+    ],
+    "publication_year": 1970,
+    "genre": "Novel",
+    "category": 3,
+    "price": "4100.00",
+    "stock_quantity": 6,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1032",
+  "fields": {
+    "cover_url": "/covers/P-1032.jpg",
+    "product_name": "Dune",
+    "author": "Frank Herbert",
+    "description": "Young Paul Atreides moves with his family to the desert planet Arrakis, the only source of the most valuable substance in the universe. Betrayal forces him to survive among the desert people and discover his own destiny.",
+    "page_count": 688,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1965,
+    "genre": "Science fiction",
+    "category": 4,
+    "price": "7900.00",
+    "stock_quantity": 12,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1033",
+  "fields": {
+    "cover_url": "/covers/P-1033.jpg",
+    "product_name": "Harry Potter and the Chamber of Secrets",
+    "author": "J. K. Rowling",
+    "description": "In his second year at Hogwarts Harry hears a mysterious voice in the walls, and students are found turned to stone. Harry, Ron and Hermione try to find out who has opened the legendary Chamber of Secrets.",
+    "page_count": 352,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1998,
+    "genre": "Fantasy",
+    "category": 6,
+    "price": "7200.00",
+    "stock_quantity": 9,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1034",
+  "fields": {
+    "cover_url": "/covers/P-1034.jpg",
+    "product_name": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "description": "Nick Carraway moves next door to the mysterious millionaire Jay Gatsby, famous for his huge parties. Behind the glamour of the 1920s lies a story of love, ambition and the American dream.",
+    "page_count": 180,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1925,
+    "genre": "Classic novel",
+    "category": 7,
+    "price": "3900.00",
+    "stock_quantity": 14,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1035",
+  "fields": {
+    "cover_url": "/covers/P-1035.jpg",
+    "product_name": "War and Peace",
+    "author": "Leo Tolstoy",
+    "description": "Several noble families live through the Napoleonic wars in Russia. Battles, balls and quiet family scenes come together in a great novel about history, love and the meaning of life.",
+    "page_count": 1296,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "Russian",
+      "English"
+    ],
+    "publication_year": 1869,
+    "genre": "Classic novel",
+    "category": 7,
+    "price": "8900.00",
+    "stock_quantity": 4,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1036",
+  "fields": {
+    "cover_url": "/covers/P-1036.jpg",
+    "product_name": "And Then There Were None",
+    "author": "Agatha Christie",
+    "description": "Ten strangers are invited to a lonely island, and the host never arrives. One by one the guests begin to die, and they understand that the killer is one of them.",
+    "page_count": 272,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1939,
+    "genre": "Detective",
+    "category": 8,
+    "price": "4300.00",
+    "stock_quantity": 11,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1037",
+  "fields": {
+    "cover_url": "/covers/P-1037.jpg",
+    "product_name": "The Selfish Gene",
+    "author": "Richard Dawkins",
+    "description": "Richard Dawkins looks at evolution from the point of view of genes. The book explains how cooperation and even kindness between animals can come from natural selection.",
+    "page_count": 360,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1976,
+    "genre": "Popular science",
+    "category": 9,
+    "price": "6600.00",
+    "stock_quantity": 7,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1038",
+  "fields": {
+    "cover_url": "/covers/P-1038.jpg",
+    "product_name": "SPQR: A History of Ancient Rome",
+    "author": "Mary Beard",
+    "description": "Mary Beard tells how a small town on the Tiber became the centre of a huge empire. The book shows not only emperors and wars but also the everyday life of ordinary Romans.",
+    "page_count": 608,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 2015,
+    "genre": "History",
+    "category": 10,
+    "price": "8200.00",
+    "stock_quantity": 0,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1039",
+  "fields": {
+    "cover_url": "/covers/P-1039.jpg",
+    "product_name": "The Lean Startup",
+    "author": "Eric Ries",
+    "description": "Eric Ries explains how to build a startup step by step: make a simple product, test it with real customers and learn quickly from the results instead of guessing.",
+    "page_count": 336,
+    "edition_info": "Hardcover edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 2011,
+    "genre": "Business",
+    "category": 11,
+    "price": "6300.00",
+    "stock_quantity": 8,
+    "last_updated": "2026-12-04"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": "P-1040",
+  "fields": {
+    "cover_url": "/covers/P-1040.jpg",
+    "product_name": "The Intelligent Investor",
+    "author": "Benjamin Graham",
+    "description": "Benjamin Graham describes value investing: how to buy shares carefully, protect yourself from big losses and not follow the emotions of the market. A classic book about long-term investing.",
+    "page_count": 640,
+    "edition_info": "Paperback edition",
+    "available_languages": [
+      "English",
+      "Russian"
+    ],
+    "publication_year": 1949,
+    "genre": "Finance",
+    "category": 11,
+    "price": "8500.00",
+    "stock_quantity": 5,
+    "last_updated": "2026-12-04"
+  }
+}
+]

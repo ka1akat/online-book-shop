@@ -23,3 +23,11 @@ export function toAccount(section: string): CanActivateFn {
     return auth.user() ? inject(Router).createUrlTree(['/account', section]) : true;
   };
 }
+
+// Первая страница-приглашение (/welcome): кто бы ни открыл сайт (гость или вошедший),
+// первой он видит книгу. Переходы на главную внутри сайта (Top rated, «Continue as guest») книгу не показывают.
+export const welcomeGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  // router.navigated = false только при самом первом открытии сайта (или перезагрузке страницы)
+  return router.navigated ? true : router.createUrlTree(['/welcome']);
+};

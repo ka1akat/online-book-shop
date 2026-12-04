@@ -16,7 +16,7 @@
 ## 2. New functional requirements
 
 ### FR-19 — Top rating and similar books
-**Requirement.** The catalog shows a "Top rated" block (podium #1–#3) built from the average review rating; a book page shows up to 4 similar books from the same category.
+**Requirement.** The home page shows the 3 top rated books as a showcase (#1–#3, switch with arrows or by title) built from the average review rating; a book page shows up to 4 similar books from the same category.
 **Owner.** Karakat. **Data.** none new; `AVG(rating)` computed by the DB.
 **Acceptance criteria.** 1) `GET /api/products/top-rated/?limit=N` returns at most N books, sorted by average rating descending, only books that have at least one review. 2) `?category_id=` narrows the top to one category. 3) `GET /api/products/<id>/similar/?limit=4` returns up to 4 books of the same category, never the book itself; if the category has fewer, other books fill the list. 4) The podium on the main page shows rank, title, stars, rating value, number of reviews and price. — **Accepted:** AT-25, AT-26.
 

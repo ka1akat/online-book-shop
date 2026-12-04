@@ -13,6 +13,7 @@ import { BookCoverComponent } from '../../book-cover.component';
 import { StarsComponent } from '../../stars.component';
 import { BookTileComponent } from '../../book-tile.component';
 import { LanguageService } from '../../services/language.service';
+import { coverColor } from '../../book-cover';
 @Component({
   selector: 'app-book',
   imports: [BookCoverComponent, DatePipe, DecimalPipe, FormsModule, RouterLink, StarsComponent, BookTileComponent],
@@ -25,6 +26,7 @@ export class BookComponent implements OnInit {
   cart = inject(CartService);
   account = inject(AccountService);
   language = inject(LanguageService);
+  cover = coverColor;
   productId = '';
   book = signal<Product | null>(null);
   reviews = signal<Review[]>([]);

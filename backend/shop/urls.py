@@ -17,6 +17,7 @@ urlpatterns = [
     path("products/<str:pk>/notify/", views.product_notify_view),
     path("products/<str:pk>/similar/", views.similar_products_view),
     path("preferences/", views.preferences_view),
+    path("account/avatar/", views.avatar_view),
     path("recommendations/", views.recommendations_view),
     path("orders/", views.create_order_view),
     path("promo/check/", views.promo_check_view),

@@ -1,123 +1,152 @@
-<section class="page catalog-page">
-  <div class="catalog-search-wrap">
-    <label class="catalog-search">
-      <span class="visually-hidden">{{ language.searchLabel() }}</span>
-      <input type="search" autocomplete="off" [ngModel]="searchQuery()" (ngModelChange)="updateSearch($event)"
-             (focus)="searchOpen.set(true)" [attr.aria-expanded]="searchOpen()"
-             (keydown.escape)="closeSuggestions()" (keydown.enter)="closeSuggestions()"
-             [placeholder]="language.searchPlaceholder()" [attr.aria-label]="language.searchLabel()" />
-    </label>
-    @if (searchOpen() && searchQuery().trim()) {
-      <div class="catalog-suggestions" role="listbox">
-        @if (authorSuggestions().length) {
-          <div class="catalog-suggestion-group">
-            <p>{{ language.authorSuggestionsLabel() }}</p>
-            @for (author of authorSuggestions(); track author.value) {
-              <button type="button" role="option" (click)="chooseAuthor(author.value)">{{ author.label }}</button>
-            }
-          </div>
-        }
-        @if (bookSuggestions().length) {
-          <div class="catalog-suggestion-group">
-            <p>{{ language.bookSuggestionsLabel() }}</p>
-            @for (book of bookSuggestions(); track book.product_id) {
-              <button type="button" role="option" (click)="chooseBook(book)">
-                {{ language.bookTitle(book.product_name) }} <span>— {{ language.authorName(book.author) }}</span>
-              </button>
-            }
-          </div>
-        }
-        @if (!authorSuggestions().length && !bookSuggestions().length) {
-          <p class="catalog-suggestions-empty">{{ language.searchNoSuggestions() }}</p>
-        }
-      </div>
-    }
+<section class="page catalog-page" [class.shelf-mode]="view() === 'shelf'">
+  <!-- Вместо большого заголовка — строка подписей, как у Stripe Press -->
+  <div class="sp-bar shelf-top">
+    <span class="sp-label">[ {{ language.text('catalog.fullCatalogue') }} ]</span>
+    <span class="sp-label">[ {{ visibleProducts().length }} {{ language.text('catalog.books') }} ]</span>
   </div>
-
-  <header class="catalog-head">
+  <header class="catalog-head catalog-head-compact">
     <h1>{{ language.text('catalog.title') }}</h1>
     <p>{{ language.text('catalog.subtitle') }}</p>
-
-    <div class="genre-words" [attr.aria-label]="language.tr('Filter books by category')">
-      <button
-        type="button"
-        class="genre-word"
-        [class.genre-word-active]="filters.category_id === null"
-        (click)="selectCategory(null)"
-      >{{ language.text('catalog.all') }}</button>
-      @for (category of categories(); track category.category_id) {
-        <button
-          type="button"
-          class="genre-word"
-          [class.genre-word-active]="filters.category_id === category.category_id"
-          (click)="selectCategory(category.category_id)"
-        >{{ language.category(category.category_name) }}</button>
-      }
-    </div>
-
-    <!-- Фильтры по цене и рейтингу + сортировка -->
-    <div class="filter-bar">
-      <label class="filter-field">
-        <span>{{ language.text('catalog.priceFrom') }}</span>
-        <input type="number" min="0" step="500" placeholder="0"
-               [(ngModel)]="filters.min_price" (change)="load()" />
-      </label>
-      <label class="filter-field">
-        <span>{{ language.text('catalog.priceTo') }}</span>
-        <input type="number" min="0" step="500" [placeholder]="language.text('catalog.any')"
-               [(ngModel)]="filters.max_price" (change)="load()" />
-      </label>
-      <label class="filter-field">
-        <span>{{ language.text('catalog.rating') }}</span>
-        <select [(ngModel)]="filters.min_rating" (change)="load()">
-          <option [ngValue]="null">{{ language.text('catalog.anyRating') }}</option>
-          <option [ngValue]="4">★ 4 {{ language.text('catalog.andUp') }}</option>
-          <option [ngValue]="3">★ 3 {{ language.text('catalog.andUp') }}</option>
-          <option [ngValue]="2">★ 2 {{ language.text('catalog.andUp') }}</option>
-        </select>
-      </label>
-      <label class="filter-field">
-        <span>{{ language.text('catalog.sort') }}</span>
-        <select [(ngModel)]="filters.ordering" (change)="load()">
-          <option value="">{{ language.text('catalog.default') }}</option>
-          <option value="price">{{ language.text('catalog.lowHigh') }}</option>
-          <option value="-price">{{ language.text('catalog.highLow') }}</option>
-          <option value="-rating">{{ language.text('catalog.topRated') }}</option>
-        </select>
-      </label>
-      @if (hasExtraFilters()) {
-        <button type="button" class="filter-reset" (click)="resetFilters()">{{ language.text('catalog.reset') }}</button>
-      }
-    </div>
   </header>
 
-  <!-- Top rating: подиум из трёх лучших книг по оценкам покупателей (с учётом выбранной категории) -->
-  @if (podium().length > 0) {
-    <section class="podium" [attr.aria-label]="language.tr('Top rated books')">
-      <div class="podium-head">
-        <h2>{{ language.text('catalog.topRated') }}</h2>
-        <span class="muted small">{{ language.text('catalog.byReviews') }}</span>
+  <!-- Поиск и одна кнопка, за которой спрятаны все фильтры и сортировка -->
+  <div class="catalog-tools">
+    <div class="catalog-search-wrap">
+      <label class="catalog-search">
+        <span class="visually-hidden">{{ language.searchLabel() }}</span>
+        <input type="search" autocomplete="off" [ngModel]="searchQuery()" (ngModelChange)="updateSearch($event)"
+               (focus)="searchOpen.set(true)" [attr.aria-expanded]="searchOpen()"
+               (keydown.escape)="closeSuggestions()" (keydown.enter)="closeSuggestions()"
+               [placeholder]="language.searchPlaceholder()" [attr.aria-label]="language.searchLabel()" />
+      </label>
+      @if (searchOpen() && searchQuery().trim()) {
+        <div class="catalog-suggestions" role="listbox">
+          @if (authorSuggestions().length) {
+            <div class="catalog-suggestion-group">
+              <p>{{ language.authorSuggestionsLabel() }}</p>
+              @for (author of authorSuggestions(); track author.value) {
+                <button type="button" role="option" (click)="chooseAuthor(author.value)">{{ author.label }}</button>
+              }
+            </div>
+          }
+          @if (bookSuggestions().length) {
+            <div class="catalog-suggestion-group">
+              <p>{{ language.bookSuggestionsLabel() }}</p>
+              @for (book of bookSuggestions(); track book.product_id) {
+                <button type="button" role="option" (click)="chooseBook(book)">
+                  {{ language.bookTitle(book.product_name) }} <span>— {{ language.authorName(book.author) }}</span>
+                </button>
+              }
+            </div>
+          }
+          @if (!authorSuggestions().length && !bookSuggestions().length) {
+            <p class="catalog-suggestions-empty">{{ language.searchNoSuggestions() }}</p>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Вид каталога: полка или обычные карточки -->
+    <div class="view-switch" role="group" [attr.aria-label]="language.text('catalog.view')">
+      <button type="button" [class.view-on]="view() === 'shelf'" (click)="setView('shelf')">[ {{ language.text('catalog.shelf') }} ]</button>
+      <button type="button" [class.view-on]="view() === 'grid'" (click)="setView('grid')">[ {{ language.text('catalog.grid') }} ]</button>
+    </div>
+    <button type="button" class="filters-btn" [class.filters-btn-on]="activeCount() > 0"
+            [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(true)">
+      [ {{ language.text('catalog.filters') }}@if (activeCount() > 0) { · {{ activeCount() }} } ]
+    </button>
+  </div>
+
+  <!-- Что сейчас включено: каждую «плашку» можно снять крестиком -->
+  @if (activeCount() > 0) {
+    <div class="active-filters">
+      @if (filters.category_id !== null) {
+        <button type="button" class="active-chip" (click)="selectCategory(null)">{{ categoryLabel() }} ✕</button>
+      }
+      @if (filters.min_price !== null || filters.max_price !== null) {
+        <button type="button" class="active-chip" (click)="clearPrice()">
+          {{ filters.min_price ?? 0 }} – {{ filters.max_price ?? '∞' }} ₸ ✕
+        </button>
+      }
+      @if (filters.min_rating !== null) {
+        <button type="button" class="active-chip" (click)="setRating(null)">★ {{ filters.min_rating }}+ ✕</button>
+      }
+      @if (filters.ordering !== '') {
+        <button type="button" class="active-chip" (click)="setOrdering('')">{{ orderingLabel() }} ✕</button>
+      }
+      <button type="button" class="active-chip active-chip-reset" (click)="resetAll()">{{ language.text('catalog.reset') }}</button>
+    </div>
+  }
+
+  <!-- Панель фильтров: на компьютере выезжает справа, на телефоне снизу -->
+  @if (filtersOpen()) {
+    <div class="filter-backdrop" (click)="filtersOpen.set(false)"></div>
+    <aside class="filter-panel" role="dialog" aria-modal="true" [attr.aria-label]="language.text('catalog.filters')">
+      <div class="filter-panel-head">
+        <span class="sp-label">[ {{ language.text('catalog.filters') }} ]</span>
+        <button type="button" class="filter-close" (click)="filtersOpen.set(false)" [attr.aria-label]="language.text('catalog.close')">[ ✕ ]</button>
       </div>
-      <div class="podium-row">
-        @for (place of podiumOrder(); track place.book.product_id) {
-          <div class="podium-place podium-{{ place.rank }}">
-            <!-- Небольшая карточка: место, название, звёзды, оценка и число отзывов -->
-            <a class="podium-card" [routerLink]="['/books', place.book.product_id]">
-              <span class="podium-rank">#{{ place.rank }}</span>
-              <strong class="podium-title">{{ language.bookTitle(place.book.product_name) }}</strong>
-              <span class="podium-author">{{ language.authorName(place.book.author) }}</span>
-              <app-stars [rating]="place.book.avg_rating" />
-              <span class="podium-score">
-                {{ place.book.avg_rating | number: '1.1-1' }} ·
-                {{ place.book.review_count }} {{ language.tr('reviews') }}
-              </span>
-              <span class="podium-price">{{ place.book.price | number: '1.0-0' }} ₸</span>
-            </a>
-            <div class="podium-step"><span>{{ place.rank }}</span></div>
-          </div>
-        }
+
+      <section class="filter-section">
+        <h3 class="sp-label">{{ language.text('catalog.categoryLabel') }}</h3>
+        <div class="genre-words" [attr.aria-label]="language.tr('Filter books by category')">
+          <button
+            type="button"
+            class="genre-word"
+            [class.genre-word-active]="filters.category_id === null"
+            (click)="selectCategory(null)"
+          >{{ language.text('catalog.all') }}</button>
+          @for (category of categories(); track category.category_id) {
+            <button
+              type="button"
+              class="genre-word"
+              [class.genre-word-active]="filters.category_id === category.category_id"
+              (click)="selectCategory(category.category_id)"
+            >{{ language.category(category.category_name) }}</button>
+          }
+        </div>
+      </section>
+
+      <section class="filter-section">
+        <h3 class="sp-label">{{ language.text('catalog.price') }}</h3>
+        <div class="filter-price">
+          <input type="number" min="0" step="500" placeholder="0" [attr.aria-label]="language.text('catalog.priceFrom')"
+                 [(ngModel)]="filters.min_price" (change)="load()" />
+          <span>–</span>
+          <input type="number" min="0" step="500" [placeholder]="language.text('catalog.any')" [attr.aria-label]="language.text('catalog.priceTo')"
+                 [(ngModel)]="filters.max_price" (change)="load()" />
+        </div>
+      </section>
+
+      <section class="filter-section">
+        <h3 class="sp-label">{{ language.text('catalog.rating') }}</h3>
+        <div class="genre-words">
+          @for (r of ratingOptions; track r) {
+            <button type="button" class="genre-word" [class.genre-word-active]="filters.min_rating === r" (click)="setRating(r)">
+              {{ r === null ? language.text('catalog.anyRating') : '★ ' + r + ' ' + language.text('catalog.andUp') }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="filter-section">
+        <h3 class="sp-label">{{ language.text('catalog.sort') }}</h3>
+        <div class="genre-words">
+          @for (o of orderingOptions; track o.value) {
+            <button type="button" class="genre-word" [class.genre-word-active]="filters.ordering === o.value" (click)="setOrdering(o.value)">
+              {{ language.text(o.key) }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <div class="filter-panel-foot">
+        <button type="button" class="btn btn-secondary" (click)="resetAll()">{{ language.text('catalog.reset') }}</button>
+        <button type="button" class="btn" (click)="filtersOpen.set(false)">
+          {{ language.text('catalog.show') }} ({{ visibleProducts().length }})
+        </button>
       </div>
-    </section>
+    </aside>
   }
 
   @if (loading()) {
@@ -127,11 +156,83 @@
   } @else if (visibleProducts().length === 0) {
     <p class="muted empty-result">{{ language.text('catalog.noMatch') }}</p>
   } @else {
-    <div class="book-grid">
-      @for (p of visibleProducts(); track p.product_id) {
-        <ng-container *ngTemplateOutlet="bookCard; context: { $implicit: p }" />
-      }
-    </div>
+    @if (view() === 'shelf') {
+      <!-- Книжная полка (по мотивам Stripe Press): книги стоят корешками, выбранная показывает обложку -->
+      <section class="shelf" [attr.aria-label]="language.text('catalog.shelf')">
+        <div class="shelf-marquee">
+          <div class="shelf-marquee-track" [style.animation-duration.s]="visibleProducts().length * 4 + 20">
+            @for (item of shelfMarquee(); track item.key) {
+              <button type="button" class="shelf-marquee-item" [class.sp-italic]="item.italic"
+                      [class.sp-active]="shelfBook()?.product_id === item.book.product_id" (click)="selectShelf(item.book)">
+                {{ language.bookTitle(item.book.product_name) }}<sup>({{ language.category(item.book.category_name) }})</sup>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="shelf-row-wrap">
+          <button type="button" class="shelf-arrow shelf-arrow-left" (click)="moveShelf(-1)" [attr.aria-label]="language.text('home.switch')">[ ← ]</button>
+          <div class="shelf-row">
+            @for (p of visibleProducts(); track p.product_id) {
+              @if (shelfBook()?.product_id === p.product_id) {
+                <!-- Выбранная книга: обложка «лицом» -->
+                <div class="shelf-cover" [id]="'shelf-' + p.product_id" [style.--cover]="coverColor(p)"
+                     [class]="'shelf-cover pattern-' + pattern(p)">
+                  <a class="shelf-cover-link" [routerLink]="['/books', p.product_id]">
+                    <app-book-cover [book]="p">
+                      <span class="shelf-seal">B</span>
+                      <span class="shelf-cover-title">{{ language.bookTitle(p.product_name) }}</span>
+                      <span class="shelf-cover-line"></span>
+                      <span class="shelf-cover-author">{{ language.authorName(p.author) }}</span>
+                    </app-book-cover>
+                  </a>
+                </div>
+              } @else {
+                <!-- Остальные книги: корешки разной толщины и высоты -->
+                <button type="button" class="shelf-spine" [id]="'shelf-' + p.product_id"
+                        [class]="'shelf-spine pattern-' + pattern(p)"
+                        [style.--cover]="coverColor(p)" [style.width.px]="spineWidth(p)" [style.height.px]="spineHeight(p)"
+                        [attr.aria-label]="language.bookTitle(p.product_name)" (click)="selectShelf(p)">
+                  <span class="shelf-spine-author">{{ language.authorName(p.author) }}</span>
+                  <span class="shelf-spine-title">{{ language.bookTitle(p.product_name) }}</span>
+                  <span class="shelf-seal">B</span>
+                </button>
+              }
+            }
+          </div>
+          <button type="button" class="shelf-arrow shelf-arrow-right" (click)="moveShelf(1)" [attr.aria-label]="language.text('home.switch')">[ → ]</button>
+        </div>
+
+        @if (shelfBook(); as b) {
+          <!-- Нижняя строка: название, цена, рейтинг и действия -->
+          <div class="shelf-bar">
+            <span class="shelf-bar-left">
+              [▸] {{ language.bookTitle(b.product_name) }} · {{ b.price | number: '1.0-0' }} ₸
+              @if (b.review_count > 0) { · ★ {{ b.avg_rating | number: '1.1-1' }} }
+              @if (b.available === 0) { · {{ language.text('catalog.outOfStock') }} }
+              @if (cart.quantityOf(b.product_id) > 0) { · {{ language.tr('In cart') }}: {{ cart.quantityOf(b.product_id) }} }
+            </span>
+            <span class="shelf-bar-right">
+              @if (cart.quantityOf(b.product_id) > 0) {
+                <button type="button" (click)="removeOne(b)">{{ language.text('catalog.removeFromCart') }} [−]</button>
+                <span aria-hidden="true">|</span>
+              }
+              @if (b.available > 0) {
+                <button type="button" [disabled]="!canAdd(b)" (click)="cart.add(b)">{{ language.text('catalog.addToCart') }} [+]</button>
+                <span aria-hidden="true">|</span>
+              }
+              <a [routerLink]="['/books', b.product_id]">{{ language.text('catalog.openBook') }} [+]</a>
+            </span>
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="book-grid">
+        @for (p of visibleProducts(); track p.product_id) {
+          <ng-container *ngTemplateOutlet="bookCard; context: { $implicit: p }" />
+        }
+      </div>
+    }
   }
 </section>
 
@@ -154,13 +255,16 @@
     </div>
 
     <a class="book-cover" [routerLink]="['/books', p.product_id]" [style.background]="coverColor(p)">
-      <app-book-cover [book]="p" />
+      <app-book-cover [book]="p">
+        <span class="book-cover-title">{{ language.bookTitle(p.product_name) }}</span>
+        <span class="book-cover-author">{{ language.authorName(p.author) }}</span>
+      </app-book-cover>
     </a>
 
     <a class="book-card-rating" [routerLink]="['/books', p.product_id]">
       <app-stars [rating]="p.avg_rating" />
       @if (p.review_count > 0) {
-        <span>{{ p.avg_rating }} · {{ p.review_count }} {{ language.tr('reviews') }}</span>
+        <span>{{ p.avg_rating }} · {{ p.review_count }} {{ language.reviewsWord(p.review_count) }}</span>
       } @else {
         <span>{{ language.text('catalog.noReviews') }}</span>
       }

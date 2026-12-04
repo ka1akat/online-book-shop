@@ -18,11 +18,14 @@ import { MyTicketsComponent } from './pages/my-tickets/my-tickets.component';
 import { AboutComponent } from './pages/about/about.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
-import { accountGuard, staffGuard, toAccount } from './auth.guard';
+import { accountGuard, staffGuard, toAccount, welcomeGuard } from './auth.guard';
+import { WelcomeComponent } from './pages/welcome/welcome.component';
 import { ForYouComponent } from './pages/for-you/for-you.component';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent, title: 'Online Book Shop' },
+  { path: '', component: HomeComponent, canActivate: [welcomeGuard], title: 'Online Book Shop' },
+  // Книга-приглашение: Log in / Sign up / Continue as guest (вошедшему — «Hello, имя»). Её открывает логотип в шапке
+  { path: 'welcome', component: WelcomeComponent, title: 'Welcome · Online Book Shop' },
   { path: 'catalog', component: CatalogComponent, title: 'Catalog · Online Book Shop' },
   // Top rating теперь подиум в каталоге; старый адрес ведёт туда
   { path: 'top-rated', redirectTo: 'catalog' },

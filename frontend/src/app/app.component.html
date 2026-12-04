@@ -1,9 +1,21 @@
 <header class="topbar">
-  <a class="brand" routerLink="/">
+  <!-- Логотип ведёт на самую первую страницу — книгу-приглашение -->
+  <a class="brand" routerLink="/welcome">
     <span class="brand-mark">B</span>
     Online Book Shop
   </a>
-  <nav>
+  <button
+    type="button"
+    class="menu-toggle"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="main-nav"
+    [attr.aria-label]="language.text('nav.menu')"
+    (click)="toggleMenu()"
+  >
+    {{ menuOpen() ? '✕' : '☰' }}
+  </button>
+  <nav id="main-nav" [class.nav-open]="menuOpen()">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ language.text('nav.topRated') }}</a>
     <a routerLink="/catalog" routerLinkActive="active">{{ language.text('nav.catalog') }}</a>
     <a routerLink="/shop-reviews" routerLinkActive="active">{{ language.text('nav.reviews') }}</a>
     <a routerLink="/about" routerLinkActive="active">{{ language.text('nav.about') }}</a>
@@ -13,7 +25,11 @@
       }
       <!-- Корзина, заказы, избранное и уведомления — внутри личного кабинета -->
       <a routerLink="/account" routerLinkActive="active" class="cart-link nav-account">
-        <span class="nav-avatar">{{ user.full_name.charAt(0) || '?' }}</span>
+        @if (account.avatar()) {
+          <img class="nav-avatar nav-avatar-photo" [src]="account.avatar()" alt="" />
+        } @else {
+          <span class="nav-avatar">{{ user.full_name.charAt(0) || '?' }}</span>
+        }
         {{ user.full_name }}
         @if (cart.count() + account.unreadCount() > 0) {
           <span class="cart-count">{{ cart.count() + account.unreadCount() }}</span>
@@ -26,8 +42,22 @@
           <span class="cart-count">{{ cart.count() }}</span>
         }
       </a>
-      <a routerLink="/login" routerLinkActive="active">{{ language.text('nav.login') }}</a>
+      <!-- Вход и регистрация — через книгу-приглашение -->
+      <a routerLink="/welcome" routerLinkActive="active">{{ language.text('nav.login') }}</a>
     }
+    <!-- Светлая / тёмная тема -->
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="theme.toggle()"
+      [attr.aria-pressed]="theme.current() === 'dark'"
+      [attr.aria-label]="language.text(theme.current() === 'dark' ? 'nav.lightMode' : 'nav.darkMode')"
+      [title]="language.text(theme.current() === 'dark' ? 'nav.lightMode' : 'nav.darkMode')"
+    >
+      <span aria-hidden="true">{{ theme.current() === 'dark' ? '☀️' : '🌙' }}</span>
+      <!-- Подпись видна только в мобильном меню -->
+      <span class="theme-toggle-label">{{ language.text(theme.current() === 'dark' ? 'nav.lightMode' : 'nav.darkMode') }}</span>
+    </button>
     <label class="language-picker">
       <span class="visually-hidden">{{ language.text('nav.language') }}</span>
       <select [value]="language.current()" (change)="language.setLanguage($any($event.target).value)" [attr.aria-label]="language.text('nav.language')">

@@ -15,6 +15,7 @@ export class AccountService {
 
   notifications = signal<StockRequestNotice[]>([]);
   wishlist = signal<Product[]>([]);
+  avatar = signal(''); // фото покупателя (data URL); пусто — показываем первую букву имени
 
   // Книги вернулись, а покупатель ещё не открыл уведомления — число в меню
   unreadCount = computed(() => this.notifications().filter((n) => n.notified && !n.is_read).length);
@@ -29,6 +30,7 @@ export class AccountService {
       } else {
         this.notifications.set([]);
         this.wishlist.set([]);
+        this.avatar.set('');
       }
     });
   }
@@ -38,6 +40,29 @@ export class AccountService {
     if (!token || !this.auth.user()?.email) return;
     this.api.getNotifications(token).subscribe({ next: (list) => this.notifications.set(list), error: () => {} });
     this.api.getWishlist(token).subscribe({ next: (list) => this.wishlist.set(list), error: () => {} });
+    this.api.getAvatar(token).subscribe({ next: (r) => this.avatar.set(r.avatar), error: () => {} });
+  }
+
+  // ---------- Фото покупателя ----------
+
+  // Уменьшаем фото в браузере до квадрата 256×256 (JPEG), чтобы оно было маленьким и быстро грузилось
+  async setAvatarFromFile(file: File): Promise<void> {
+    const token = this.auth.user()?.token;
+    if (!token) throw new Error('Please log in to change your photo.');
+    if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+    const dataUrl = await resizeToSquare(file, 256);
+    await new Promise<void>((resolve, reject) =>
+      this.api.saveAvatar(dataUrl, token).subscribe({
+        next: (r) => { this.avatar.set(r.avatar); resolve(); },
+        error: () => reject(new Error('Could not save the photo. Try again.')),
+      }),
+    );
+  }
+
+  removeAvatar(): void {
+    const token = this.auth.user()?.token;
+    if (!token) return;
+    this.api.deleteAvatar(token).subscribe({ next: () => this.avatar.set(''), error: () => {} });
   }
 
   // ---------- Лист ожидания ----------
@@ -87,4 +112,25 @@ export class AccountService {
       tap(() => this.wishlist.update((list) => [product, ...list])),
     );
   }
+}
+
+// Обрезает картинку по центру до квадрата и уменьшает до size×size — получается JPEG data URL
+function resizeToSquare(file: File, size: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { URL.revokeObjectURL(url); reject(new Error('Could not read the photo.')); return; }
+      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read the photo.')); };
+    img.src = url;
+  });
 }
