@@ -21,6 +21,7 @@ const CHAPTERS = [
   { path: '/account/tickets', title: 'My requests', roman: 'V' },
   { path: '/account/wishlist', title: 'Wishlist', roman: 'VI' },
   { path: '/account/notifications', title: 'Notifications', roman: 'VII' },
+  { path: '/account/staff', title: 'Staff', roman: 'VIII' }, // только для сотрудников
 ] as const;
 
 @Component({
@@ -56,7 +57,7 @@ const CHAPTERS = [
 
         <nav class="ab-contents" [attr.aria-label]="language.tr('My account')">
           <span class="sp-label">[ {{ language.tr('Contents') }} ]</span>
-          @for (c of chapters; track c.path) {
+          @for (c of chapters(); track c.path) {
             <a
               class="ab-chapter"
               [routerLink]="c.path"
@@ -93,7 +94,7 @@ export class AccountComponent implements OnInit {
   language = inject(LanguageService);
   private router = inject(Router);
 
-  chapters = CHAPTERS;
+  chapters = computed(() => CHAPTERS.filter((c) => c.path !== '/account/staff' || this.auth.user()?.role));
   today = new Date();
   photoBusy = signal(false);
   photoError = signal('');
