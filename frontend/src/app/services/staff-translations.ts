@@ -18,7 +18,7 @@ export const STAFF_PHRASES: Record<string, string> = {
   'No orders at this step.': 'На этом этапе заказов нет.',
 
   // Страница сотрудника
-  'Staff panel': 'Панель сотрудника', 'Staff panel · Online Book Shop': 'Панель сотрудника · Online Book Shop',
+  'Staff': 'Персонал', 'Staff panel': 'Панель сотрудника', 'Staff panel · Online Book Shop': 'Панель сотрудника · Online Book Shop',
   'Email or staff login': 'Email или логин сотрудника',
   'Sales, deliveries, stock and support in one place.': 'Продажи, доставка, склад и поддержка на одной странице.',
   'Month': 'Месяц', 'Sales': 'Продажи', 'Revenue': 'Выручка', 'Paid orders': 'Оплаченные заказы',

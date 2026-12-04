@@ -15,8 +15,8 @@
     @if (d.sales; as s) {
       <div class="staff-section-head">
         <h2>{{ language.tr('Sales') }}</h2>
-        <label class="filter-field">
-          <span>{{ language.tr('Month') }}</span>
+        <label class="staff-month">
+          <span class="sp-label">{{ language.tr('Month') }}</span>
           <input type="month" [value]="month()" (change)="changeMonth($any($event.target).value)" />
         </label>
       </div>
@@ -72,7 +72,7 @@
       <div class="staff-section-head"><h2>{{ language.tr('Deliveries') }}</h2></div>
       <div class="staff-tabs">
         @for (s of steps; track s) {
-          <button type="button" class="genre-word" [class.genre-word-active]="step() === s"
+          <button type="button" class="filters-btn" [class.filters-btn-on]="step() === s"
                   [attr.aria-pressed]="step() === s" (click)="openStep(s)">
             {{ language.tr(label(s)) }} ({{ counts[s] }})
           </button>

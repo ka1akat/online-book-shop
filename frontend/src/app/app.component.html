@@ -21,7 +21,7 @@
     <a routerLink="/about" routerLinkActive="active">{{ language.text('nav.about') }}</a>
     @if (auth.user(); as user) {
       @if (user.role) {
-        <a routerLink="/staff" routerLinkActive="active">{{ language.tr('Staff panel') }}</a>
+        <a routerLink="/staff" routerLinkActive="active" class="nav-staff">{{ language.tr('Staff') }}</a>
       }
       <!-- Корзина, заказы, избранное и уведомления — внутри личного кабинета -->
       <a routerLink="/account" routerLinkActive="active" class="cart-link nav-account">
