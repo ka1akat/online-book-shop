@@ -39,7 +39,9 @@ What I did not let AI decide: secrets (Brevo key, admin and demo passwords) were
 | Message check for tickets | `moderation.py`: rejects empty, too short, rude, spam and link messages | Chose the rules and the Russian, Kazakh and English word list; tested messages that should pass and fail |
 | Audit log, login lock, password reset | `audit.py`, `security.py`, reset pages, tests | Chose the limits (5 failed logins, 10 minutes, also on the admin login page); checked the lock in the browser and in the admin |
 
-What I did not let AI decide: which features to build, who gets which permissions, and what is stored in the database. I did not put passwords or keys in the code.
+What I did not let AI decide: which features to build, who gets which permissions, and what is stored in the database. No real passwords or API keys are stored in the repository: demo passwords and the production secret key come from environment variables.
+
+---
 
 ## 24B030290 (ayaulvm) - order process and concurrency tests
 
