@@ -148,6 +148,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 36px 32px 60px; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin: 0; }
 .alert-error { background: #f8e4df; color: var(--danger); }
+.alert-info { background: #e8eef8; color: #2c3e66; }
+:root[data-theme='dark'] .alert-info { background: rgba(120, 150, 220, .15); color: #c9d6f2; }
 
 .status-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--bg); }

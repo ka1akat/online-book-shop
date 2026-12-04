@@ -2,6 +2,9 @@
     <div class="panel auth-card">
       <h1>{{ language.tr('Welcome back') }}</h1>
       <p class="muted">{{ language.tr('Log in to your account.') }}</p>
+      @if (expired) {
+        <p class="alert alert-info">{{ language.tr('Your session has expired. Please log in again.') }}</p>
+      }
   
       <form class="form" (ngSubmit)="submit()">
         <label>

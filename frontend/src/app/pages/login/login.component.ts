@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, errorText } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { LanguageService } from '../../services/language.service';
@@ -20,6 +20,8 @@ export class LoginComponent {
   password = '';
   sending = signal(false);
   error = signal('');
+  // ?expired=1 — сайт сам вышел из аккаунта, потому что вход на сервере истёк
+  expired = inject(ActivatedRoute).snapshot.queryParamMap.has('expired');
 
   submit(): void {
     this.sending.set(true);

@@ -484,6 +484,21 @@ def login_name(identifier):
     return identifier.lower()
 
 
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def session_view(request):
+    """
+    GET /api/session/ — действует ли ещё токен из браузера.
+    200 — да (кто вошёл); 401 — токен истёк или выдан до смены пароля: сайт выходит из аккаунта
+    и просит войти снова, вместо того чтобы показывать «вы вошли», когда сервер вас уже не узнаёт.
+    """
+    user = user_from_token(request)
+    if user is None:
+        return Response({"detail": "Your session has expired. Please log in again."}, status=status.HTTP_401_UNAUTHORIZED)
+    return Response({"id": user.id, "full_name": user.first_name, "email": user.email})
+
+
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])

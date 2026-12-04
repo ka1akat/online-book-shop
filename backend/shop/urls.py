@@ -40,4 +40,5 @@ urlpatterns = [
     path("register/", views.register_view),
     path("support/", views.support_view),
     path("login/", views.login_view),
+    path("session/", views.session_view),
 ]
