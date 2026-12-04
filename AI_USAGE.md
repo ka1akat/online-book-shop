@@ -26,7 +26,6 @@ What I did not let AI decide: secrets (Brevo key, admin and demo passwords) were
 ---
 
 ## 24B032110 (pvpmoldyr) - security and roles
-## 24B032110 (pvpmoldyr) - security and roles
 
 **Tool:** Claude (Anthropic), used as a coding assistant. I decided which features to build and how they should behave, ran the whole project and all tests on my computer, and checked every result before committing.
 
