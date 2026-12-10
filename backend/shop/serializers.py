@@ -21,7 +21,7 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            "product_id", "product_name", "author", "description", "page_count", "edition_info", "available_languages", "publication_year", "genre", "category_id", "category_name",
+            "product_id", "product_name", "author", "description", "page_count", "edition_info", "available_languages", "publication_year", "category_id", "category_name",
             "price", "stock_quantity", "available", "last_updated", "cover_url",
             "avg_rating", "review_count",
         ]
@@ -160,7 +160,7 @@ class AddressSerializer(serializers.ModelSerializer):
         fields = ["address_id", "city", "full_address", "within_city", "entrance", "apartment", "intercom_code", "floor", "is_default"]
 
     def get_full_address(self, address):
-        return address.full_address or f"{address.street} {address.building}".strip()
+        return address.full_address
 
 
 class AddressCreateSerializer(serializers.Serializer):

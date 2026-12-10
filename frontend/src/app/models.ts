@@ -10,7 +10,6 @@ export interface Product {
   edition_info: string;
   available_languages: string[];
   publication_year: number | null;
-  genre: string;
   category_id: number | null;
   category_name: string | null;
   price: string;           // Django присылает DECIMAL как строку: "6500.00"

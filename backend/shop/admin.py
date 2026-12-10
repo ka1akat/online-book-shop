@@ -16,7 +16,7 @@ from .tickets import add_support_message
 class ProductAdmin(RoleAdminMixin, admin.ModelAdmin):
     edit_roles = ["warehouse"]
     view_roles = ["finance", "manager"]
-    list_display = ["product_id", "product_name", "author", "category", "genre", "price", "stock_quantity"]
+    list_display = ["product_id", "product_name", "author", "category", "price", "stock_quantity"]
     list_editable = ["stock_quantity"]
 
     def save_model(self, request, obj, form, change):
@@ -31,7 +31,6 @@ class ProductAdmin(RoleAdminMixin, admin.ModelAdmin):
                 diff = obj.stock_quantity - old_stock
                 StockLog.objects.create(
                     product=obj,
-                    changed_by=request.user.username,
                     employee=Employee.objects.filter(user=request.user).first(),
                     change_amount=diff,
                     reason="delivery" if diff > 0 else "correction",
@@ -138,8 +137,7 @@ class PaymentAdmin(RoleAdminMixin, admin.ModelAdmin):
         done = 0
         for payment in queryset:
             try:
-                refund_payment(payment.pk, employee=employee,
-                               changed_by=request.user.username, reason=reason)
+                refund_payment(payment.pk, employee=employee, reason=reason)
                 log_action(request.user, AuditLog.Action.PAYMENT_REFUND, "payment", payment.pk,
                            f"order {payment.order_id}, reason: {reason}")
                 done += 1
@@ -169,7 +167,7 @@ class PaymentAdmin(RoleAdminMixin, admin.ModelAdmin):
 @admin.register(StockLog)
 class StockLogAdmin(RoleAdminMixin, admin.ModelAdmin):
     view_roles = ["warehouse", "manager"]
-    list_display = ["log_id", "product", "employee", "changed_by", "change_amount", "reason", "changed_at"]
+    list_display = ["log_id", "product", "employee", "change_amount", "reason", "changed_at"]
 
 
 @admin.register(StockRequest)
@@ -375,9 +373,20 @@ class AuditLogAdmin(RoleAdminMixin, admin.ModelAdmin):
 
 @admin.register(Employee)
 class EmployeeAdmin(RoleAdminMixin, admin.ModelAdmin):
+    # логин и имя берём у связанного пользователя Django: своей копии в Employee больше нет
     list_display = ["employee_id", "login", "full_name", "role", "is_active"]
-    # эти поля Employee.save() заполняет сам из пользователя, руками их менять не нужно
-    readonly_fields = ["login", "full_name", "password_hash", "is_active"]
+    readonly_fields = ["is_active"]
+
+    @admin.display(description="Login", ordering="user__username")
+    def login(self, employee):
+        return employee.user.get_username()
+
+    @admin.display(description="Full name")
+    def full_name(self, employee):
+        return employee.user.get_full_name() or employee.user.get_username()
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("user")
 
 
 # --- Страница пользователя: роль выбирается здесь же ---

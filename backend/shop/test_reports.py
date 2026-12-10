@@ -17,14 +17,13 @@ class ReportAccessTests(APITestCase):
     def setUp(self):
         for role in ["manager", "warehouse", "finance"]:
             user = User.objects.create_user(role, password="Secret123!")
-            Employee.objects.create(user=user, role=role, login=role)
+            Employee.objects.create(user=user, role=role)
         # Админ (суперпользователь из createsuperuser) видит все отчёты, без роли в EMPLOYEES
         User.objects.create_superuser("admin", "admin@bookshop.kz", "Secret123!")
 
         novels = Category.objects.create(category_name="Novels")
         self.book = Product.objects.create(
-            product_id="P-9001", product_name="Report Book", author="A", genre="X",
-            category=novels, price=5000, stock_quantity=0,
+            product_id="P-9001", product_name="Report Book", author="A", category=novels, price=5000, stock_quantity=0,
         )
         customer = Customer.objects.create(full_name="Buyer", email="buyer@example.com")
         StockRequest.objects.create(customer=customer, product=self.book)

@@ -49,9 +49,9 @@ def run_in_threads(funcs):
 class ConcurrencyTests(TransactionTestCase):
     def setUp(self):
         make_product(product_id="P-1001", product_name="1984", author="Orwell",
-                               genre="novel", price=1000, stock_quantity=5)
+                               price=1000, stock_quantity=5)
         make_product(product_id="P-1002", product_name="Little Prince",
-                               author="Saint-Exupery", genre="tale", price=800, stock_quantity=1)
+                               author="Saint-Exupery", price=800, stock_quantity=1)
 
     def test_double_click_pays_order_only_once(self):
         """Два одновременных нажатия «Оплатить» на один заказ: оплата должна пройти один раз."""

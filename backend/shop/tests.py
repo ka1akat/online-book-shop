@@ -20,7 +20,7 @@ class ShopFlowTests(APITestCase):
     def setUp(self):
         self.book = make_product(
             product_id="P-1004", product_name="1984", author="George Orwell",
-            genre="Dystopia", price=5000, stock_quantity=2,
+            price=5000, stock_quantity=2,
         )
 
     def make_order(self, quantity=1, email="aidar@example.com"):
@@ -137,17 +137,17 @@ class RoleAccessTests(APITestCase):
     def test_warehouse_stock_edit_is_logged_with_login_and_employee(self):
         product = make_product(
             product_id="P-1004", product_name="1984", author="George Orwell",
-            genre="Dystopia", price=5000, stock_quantity=2,
+            price=5000, stock_quantity=2,
         )
         self.login_as("warehouse")
         r = self.client.post("/admin/shop/product/P-1004/change/", {
             "product_id": "P-1004", "product_name": "1984", "author": "George Orwell",
-            "genre": "Dystopia", "category": product.category_id,  # category is required since FR-04
+            "category": product.category_id,  # category is required since FR-04
             "price": "5000.00", "stock_quantity": 12,
         })
         self.assertEqual(r.status_code, 302)
         log = StockLog.objects.get()
-        self.assertEqual((log.changed_by, log.change_amount, log.reason), ("warehouse", 10, "delivery"))
+        self.assertEqual((log.change_amount, log.reason), (10, "delivery"))
         self.assertEqual(log.employee.user.username, "warehouse")
 
     def test_role_fills_user_permissions(self):
@@ -167,12 +167,10 @@ class CategoryAndAddressApiTests(APITestCase):
         fiction = Category.objects.create(category_name="Test Fiction")
         poetry = Category.objects.create(category_name="Test Poetry")
         make_product(
-            product_id="P-1001", product_name="Book A", author="Author A", genre="novel",
-            category=fiction, price=1000, stock_quantity=2,
+            product_id="P-1001", product_name="Book A", author="Author A", category=fiction, price=1000, stock_quantity=2,
         )
         make_product(
-            product_id="P-1002", product_name="Book B", author="Author B", genre="poem",
-            category=poetry, price=1000, stock_quantity=2,
+            product_id="P-1002", product_name="Book B", author="Author B", category=poetry, price=1000, stock_quantity=2,
         )
 
         categories = self.client.get("/api/categories/")
@@ -277,7 +275,7 @@ class RefundTests(APITestCase):
     def setUp(self):
         self.book = make_product(
             product_id="P-1004", product_name="1984", author="George Orwell",
-            genre="Dystopia", price=5000, stock_quantity=2,
+            price=5000, stock_quantity=2,
         )
         self.order_id, self.order_code = self.make_order()
         self.client.post(f"/api/orders/{self.order_code}/pay/", {"card_number": GOOD_CARD}, format="json")
@@ -303,14 +301,14 @@ class RefundTests(APITestCase):
         })
 
     def test_refund_of_paid_order_runs_whole_transaction(self):
-        refund_payment(self.payment.pk, changed_by="finance")
+        refund_payment(self.payment.pk)
         self.payment.refresh_from_db()
         self.book.refresh_from_db()
         self.assertEqual(self.payment.status, "refunded")
         self.assertEqual(Order.objects.get(pk=self.order_id).status, "cancelled")
         self.assertEqual(self.book.stock_quantity, 2)  # книга вернулась на склад
         log = StockLog.objects.get(reason="refund")
-        self.assertEqual((log.change_amount, log.changed_by), (1, "finance"))
+        self.assertEqual(log.change_amount, 1)
 
     def test_failed_payment_cannot_be_refunded(self):
         order_id, code = self.make_order(email="dana@example.com")

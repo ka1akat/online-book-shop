@@ -247,7 +247,6 @@ class ProductListView(ListCreateAPIView):
             if product.stock_quantity > 0:
                 StockLog.objects.create(
                     product=product,
-                    changed_by=self.request.user.username,
                     employee=Employee.objects.filter(user=self.request.user).first(),
                     change_amount=product.stock_quantity,
                     reason="delivery",
@@ -438,8 +437,6 @@ def addresses_view(request):
         Address.objects.filter(customer=customer, is_default=True).update(is_default=False)
     address = Address.objects.create(
         customer=customer,
-        street=values["full_address"],
-        building="",
         is_saved=True,
         **values,
     )

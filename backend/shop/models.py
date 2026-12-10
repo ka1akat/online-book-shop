@@ -14,9 +14,6 @@ class Employee(models.Model):
     ]
     employee_id = models.AutoField(primary_key=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    login = models.CharField(max_length=150, unique=True, null=True, blank=True)
-    full_name = models.CharField(max_length=150, blank=True)
-    password_hash = models.CharField(max_length=128, blank=True)
     is_active = models.BooleanField(default=True)
     role = models.CharField(max_length=20, choices=ROLES)
 
@@ -26,9 +23,6 @@ class Employee(models.Model):
             if not self.user.is_staff:
                 self.user.is_staff = True
                 self.user.save(update_fields=["is_staff"])
-            self.login = self.user.get_username()
-            self.full_name = self.user.get_full_name() or self.user.get_username()
-            self.password_hash = self.user.password
             self.is_active = self.user.is_active
         super().save(*args, **kwargs)
         if self.user_id and self.role:
@@ -67,8 +61,6 @@ class Address(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="addresses")
     city = models.CharField(max_length=100)
     full_address = models.CharField(max_length=300, blank=True)
-    street = models.CharField(max_length=150, blank=True, default="")
-    building = models.CharField(max_length=30, blank=True, default="")
     apartment = models.CharField(max_length=30, blank=True)
     entrance = models.CharField(max_length=30, blank=True)
     floor = models.CharField(max_length=30, blank=True)
@@ -81,8 +73,7 @@ class Address(models.Model):
         db_table = "addresses"
 
     def __str__(self):
-        address = self.full_address or f"{self.street} {self.building}".strip()
-        return f"{self.city}, {address}"
+        return f"{self.city}, {self.full_address}"
 
 
 class Category(models.Model):
@@ -108,7 +99,6 @@ class Product(models.Model):
     edition_info = models.CharField(max_length=120, blank=True, default="")
     available_languages = models.JSONField(default=list, blank=True)
     publication_year = models.PositiveSmallIntegerField(null=True, blank=True)
-    genre = models.CharField(max_length=30)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, db_column="category_id", related_name="products")
     price = models.DecimalField(max_digits=10, decimal_places=2)  # цена в KZT
     stock_quantity = models.IntegerField()  # сколько штук на складе
@@ -340,7 +330,6 @@ class StockLog(models.Model):
     product = models.ForeignKey(
         Product, on_delete=models.PROTECT, db_column="product_id", related_name="stock_logs"
     )
-    changed_by = models.CharField(max_length=50)  # логин сотрудника или 'payment-system'
     change_amount = models.IntegerField()  # например -1 после продажи, +20 при поставке
     employee = models.ForeignKey(Employee, on_delete=models.PROTECT, null=True, blank=True, db_column="employee_id", related_name="stock_logs")
     changed_at = models.DateTimeField(auto_now_add=True)

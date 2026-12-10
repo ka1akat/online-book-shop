@@ -2,7 +2,7 @@ from django.apps import apps
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 
-from shop.models import Customer, Product
+from shop.models import Category, Customer, Product
 from shop.test_helpers import make_product
 
 
@@ -16,20 +16,22 @@ class PrimaryKeyTests(TestCase):
                 self.assertTrue(pk.unique)   # UNIQUE
 
     def test_null_pk_rejected_by_database(self):
+        category = Category.objects.create(category_name="Raw SQL")
         with self.assertRaises(IntegrityError), transaction.atomic():
             with connection.cursor() as cur:
                 cur.execute(
-                    "INSERT INTO products (product_id, product_name, author, genre, "
+                    "INSERT INTO products (product_id, product_name, author, category_id, "
                     "price, stock_quantity, last_updated) "
-                    "VALUES (NULL, 'T', 'A', 'g', 10, 1, '2026-01-01')"
+                    "VALUES (NULL, 'T', 'A', %s, 10, 1, '2026-01-01')",
+                    [category.pk],
                 )
 
     def test_duplicate_product_pk_rejected(self):
         make_product(product_id="P-1001", product_name="A", author="X",
-                               genre="g", price=10, stock_quantity=1)
+                               price=10, stock_quantity=1)
         with self.assertRaises(IntegrityError), transaction.atomic():
             make_product(product_id="P-1001", product_name="B", author="Y",
-                                   genre="g", price=10, stock_quantity=1)
+                                   price=10, stock_quantity=1)
 
     def test_duplicate_customer_pk_rejected(self):
         c = Customer.objects.create(full_name="A", email="a@test.kz")

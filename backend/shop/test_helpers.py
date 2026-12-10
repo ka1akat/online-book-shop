@@ -20,5 +20,4 @@ def default_category() -> Category:
 def make_product(**fields) -> Product:
     """Create a Product for a test; `category` is optional (FR-04 makes it required in the DB)."""
     fields.setdefault("category", default_category())
-    fields.setdefault("genre", fields["category"].category_name)
     return Product.objects.create(**fields)

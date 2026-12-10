@@ -25,8 +25,7 @@ class ShopData(APITestCase):
             ("P-3005", "Kids B", self.kids, 5), ("P-3006", "Fantasy A", self.fantasy, 5),
         ]:
             self.books[pid] = make_product(
-                product_id=pid, product_name=name, author="Author", genre="x",
-                category=cat, price=2000, stock_quantity=stock)
+                product_id=pid, product_name=name, author="Author", category=cat, price=2000, stock_quantity=stock)
         self.reviewers = [
             Customer.objects.create(full_name=f"R{i}", email=f"r{i}@example.com") for i in range(3)
         ]
