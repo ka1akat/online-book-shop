@@ -3,10 +3,13 @@ import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
+import localeKk from '@angular/common/locales/kk';
 import { CATALOG_AUTHORS, CATALOG_BOOK_TITLES, CATALOG_PHRASES } from './catalog-translations';
 import { STAFF_PHRASES } from './staff-translations';
+import { KK_EXTRA_PHRASES } from './kk-translations';
 
 registerLocaleData(localeRu);
+registerLocaleData(localeKk);
 
 export type ShopLanguage = 'en' | 'ru' | 'kk';
 
@@ -38,7 +41,7 @@ const translations: Record<ShopLanguage, Record<string, string>> = {
     'catalog.filters': 'Фильтры', 'catalog.shelf': 'Полка', 'catalog.fullCatalogue': 'Весь каталог', 'catalog.grid': 'Сетка', 'catalog.view': 'Вид каталога', 'catalog.addToCart': 'В корзину', 'catalog.removeFromCart': 'Убрать из корзины', 'catalog.openBook': 'Открыть книгу', 'catalog.close': 'Закрыть', 'catalog.show': 'Показать', 'catalog.books': 'книг', 'catalog.categoryLabel': 'Категория', 'catalog.price': 'Цена, ₸',
   },
   kk: {
-    'nav.topRated': 'Үздік кітаптар', 'nav.catalog': 'Каталог', 'nav.reviews': 'Дүкен туралы пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
+    'nav.topRated': 'Үздік кітаптар', 'nav.catalog': 'Каталог', 'nav.reviews': 'Пікірлер', 'nav.about': 'Біз туралы', 'nav.cart': 'Себет', 'nav.login': 'Кіру', 'nav.language': 'Тіл', 'nav.menu': 'Мәзір', 'nav.darkMode': 'Қараңғы тақырып', 'nav.lightMode': 'Жарық тақырып',
     'home.title': 'Қандай кітап іздеп жүрсіз?', 'home.description': 'Романдар, ертегілер, қиял-ғажайып және өзін-өзі дамыту кітаптары. Каталогты қарап, онлайн тапсырыс беріңіз.', 'home.signup': 'Тіркелу', 'home.browse': 'Каталогты ашу',
     'catalog.title': 'Біздің кітаптар', 'catalog.subtitle': 'Санатты таңдап, келесі кітабыңызды табыңыз', 'catalog.all': 'Барлығы',
     'catalog.priceFrom': 'Бағасы, бастап ₸', 'catalog.priceTo': 'Бағасы, дейін ₸', 'catalog.any': 'кез келген', 'catalog.rating': 'Рейтингі', 'catalog.anyRating': 'Кез келген рейтинг',
@@ -345,7 +348,8 @@ const phrases: Record<'ru' | 'kk', Record<string, string>> = {
 Object.assign(bookTitles, CATALOG_BOOK_TITLES);
 Object.assign(authorNames, CATALOG_AUTHORS);
 Object.assign(phrases.ru, STAFF_PHRASES, CATALOG_PHRASES.ru);
-Object.assign(phrases.kk, CATALOG_PHRASES.kk);
+Object.assign(phrases.kk, CATALOG_PHRASES.kk, KK_EXTRA_PHRASES);
+Object.assign(phrases.ru, { 'Novels, fairy tales, fantasy and self-development books.': 'Романы, сказки, фэнтези и книги о саморазвитии.' });
 
 // Личный кабинет в виде книги (оглавление и полки)
 Object.assign(phrases.ru, {
@@ -395,7 +399,7 @@ export class LanguageService {
   }
 
   setLanguage(value: string): void {
-    if (value !== 'en' && value !== 'ru') return;
+    if (value !== 'en' && value !== 'ru' && value !== 'kk') return;
     this.current.set(value);
     localStorage.setItem(this.storageKey, value);
     document.documentElement.lang = value;
@@ -411,6 +415,7 @@ export class LanguageService {
       if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'отзыва';
       return 'отзывов';
     }
+    if (this.current() === 'kk') return 'пікір';
     return n === 1 ? 'review' : 'reviews';
   }
 
@@ -442,6 +447,7 @@ export class LanguageService {
     if (notFound) return lang === 'ru' ? `Книга ${notFound[1]} не найдена.` : `${notFound[1]} кітабы табылмады.`;
     const promoFrom = english.match(/^This promo code works for orders from (\d+) ₸\.$/);
     if (promoFrom && lang === 'ru') return `Промокод действует при покупке книг от ${promoFrom[1]} ₸.`;
+    if (promoFrom && lang === 'kk') return `Промокод ${promoFrom[1]} ₸-ден басталатын тапсырыстарға жарамды.`;
     const onlyLeft = english.match(/^"(.+)": only (\d+) in stock\.$/);
     if (onlyLeft) {
       const name = this.bookTitle(onlyLeft[1]);
@@ -477,14 +483,16 @@ export class LanguageService {
   }
 
   bookLanguageLabel(): string {
-    return this.current() === 'ru' ? 'Язык издания:' : 'Book language:';
+    return { en: 'Book language:', ru: 'Язык издания:', kk: 'Басылым тілі:' }[this.current()];
   }
 
   bookLanguages(languages: string[]): string {
-    const russianNames: Record<string, string> = {
-      English: 'Английский', Russian: 'Русский', Kazakh: 'Казахский',
+    const names: Record<ShopLanguage, Record<string, string>> = {
+      en: {},
+      ru: { English: 'Английский', Russian: 'Русский', Kazakh: 'Казахский' },
+      kk: { English: 'Ағылшын', Russian: 'Орыс', Kazakh: 'Қазақ' },
     };
-    return languages.map((name) => this.current() === 'ru' ? (russianNames[name] ?? name) : name).join(', ');
+    return languages.map((name) => names[this.current()][name] ?? name).join(', ');
   }
 
   searchLabel(): string {
@@ -504,15 +512,15 @@ export class LanguageService {
   }
 
   authorSuggestionsLabel(): string {
-    return this.current() === 'ru' ? 'Авторы' : 'Authors';
+    return { en: 'Authors', ru: 'Авторы', kk: 'Авторлар' }[this.current()];
   }
 
   bookSuggestionsLabel(): string {
-    return this.current() === 'ru' ? 'Книги' : 'Books';
+    return { en: 'Books', ru: 'Книги', kk: 'Кітаптар' }[this.current()];
   }
 
   searchNoSuggestions(): string {
-    return this.current() === 'ru' ? 'Совпадений не найдено' : 'No matches found';
+    return { en: 'No matches found', ru: 'Совпадений не найдено', kk: 'Сәйкестік табылмады' }[this.current()];
   }
 
   categoryList(names: string[]): string {
@@ -520,12 +528,12 @@ export class LanguageService {
   }
 
   dateLocale(): string {
-    return this.current() === 'en' ? 'en-US' : 'ru';
+    return { en: 'en-US', ru: 'ru', kk: 'kk' }[this.current()];
   }
 
   private readSavedLanguage(): ShopLanguage {
     const saved = localStorage.getItem(this.storageKey);
-    return saved === 'ru' || saved === 'en' ? saved : 'en';
+    return saved === 'ru' || saved === 'en' || saved === 'kk' ? saved : 'en';
   }
 
   private updateTitle(): void {
