@@ -81,6 +81,11 @@ export class ApiService {
     return this.http.get<SavedAddress[]>(`${API}/addresses/`, { params, headers });
   }
 
+  deleteSavedAddress(id: number, token: string): Observable<void> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.delete<void>(`${API}/addresses/${id}/`, { headers });
+  }
+
 
   createOrder(customer: CustomerForm, lines: CartLine[], token?: string, promoCode = ''): Observable<Order> {
     const payload: Record<string, unknown> = {

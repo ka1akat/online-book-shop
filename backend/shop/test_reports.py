@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
 
 from .models import Category, Customer, Employee, Order, OrderItem, Payment, Product, StockRequest
+from .test_helpers import make_address
 
 
 def basic(username):
@@ -29,7 +30,7 @@ class ReportAccessTests(APITestCase):
         StockRequest.objects.create(customer=customer, product=self.book)
 
         from django.utils import timezone
-        order = Order.objects.create(customer=customer, status="paid", reserved_until=timezone.now())
+        order = Order.objects.create(customer=customer, address=make_address(customer), status="paid", reserved_until=timezone.now())
         OrderItem.objects.create(order=order, product=self.book, quantity=2, unit_price=5000)
         Payment.objects.create(order=order, transaction_id="TX-REPORT1", amount=10000, status="success")
         self.month = timezone.localdate().strftime("%Y-%m")

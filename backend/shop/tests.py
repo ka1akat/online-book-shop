@@ -144,6 +144,8 @@ class RoleAccessTests(APITestCase):
             "product_id": "P-1004", "product_name": "1984", "author": "George Orwell",
             "category": product.category_id,  # category is required since FR-04
             "price": "5000.00", "stock_quantity": 12,
+            # пустая таблица языков (inline product_languages, T-6)
+            "languages-TOTAL_FORMS": "0", "languages-INITIAL_FORMS": "0",
         })
         self.assertEqual(r.status_code, 302)
         log = StockLog.objects.get()

@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Customer, Order, Product, StockRequest, WishlistItem
-from .test_helpers import make_product
+from .test_helpers import make_address, make_product
 from .services import notify_waiting_customers
 
 
@@ -99,6 +99,8 @@ class NotificationTests(ShopUserMixin, APITestCase):
             "product_id": "P-2001", "product_name": "Sold out", "author": "A", "description": "",
             "publication_year": "", "category": self.category.pk,
             "price": "3000", "stock_quantity": "4",
+            # пустая таблица языков (inline product_languages, T-6)
+            "languages-TOTAL_FORMS": "0", "languages-INITIAL_FORMS": "0",
         })
         self.assertEqual(r.status_code, 302, getattr(r, "context", None) and r.context["adminform"].form.errors)
         self.assertTrue(StockRequest.objects.get().notified)
@@ -146,7 +148,7 @@ class NotificationTests(ShopUserMixin, APITestCase):
 class MyOrdersTests(ShopUserMixin, APITestCase):
     def make_order(self, email):
         customer, _ = Customer.objects.get_or_create(email=email, defaults={"full_name": email})
-        return Order.objects.create(customer=customer, reserved_until=timezone.now() + timedelta(minutes=15))
+        return Order.objects.create(customer=customer, address=make_address(customer), reserved_until=timezone.now() + timedelta(minutes=15))
 
     def test_customer_sees_only_own_orders_newest_first(self):
         token = self.register()

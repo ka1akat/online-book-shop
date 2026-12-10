@@ -6,16 +6,26 @@ from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 
 from .audit import log_action
-from .models import Address, AuditLog, Category, Customer, DeliveryEvent, Employee, Order, OrderItem, Payment, Product, PromoCode, Review, StockLog, StockRequest, StoreReview, SupportTicket, TicketMessage, WishlistItem
+from .models import Address, AuditLog, Category, Customer, DeliveryEvent, Employee, Order, OrderItem, Payment, Product, ProductLanguage, PromoCode, Review, StockLog, StockRequest, StoreReview, SupportTicket, TicketMessage, WishlistItem
 from .permissions import RoleAdminMixin, get_role
 from .services import ShopError, notify_waiting_customers, refund_payment
 from .tickets import add_support_message
+
+
+class ProductLanguageInline(RoleAdminMixin, admin.TabularInline):
+    """Языки книги: одна строка таблицы product_languages = один язык."""
+
+    model = ProductLanguage
+    extra = 1
+    edit_roles = ["warehouse"]
+    view_roles = ["finance", "manager"]
 
 
 @admin.register(Product)
 class ProductAdmin(RoleAdminMixin, admin.ModelAdmin):
     edit_roles = ["warehouse"]
     view_roles = ["finance", "manager"]
+    inlines = [ProductLanguageInline]
     list_display = ["product_id", "product_name", "author", "category", "price", "stock_quantity"]
     list_editable = ["stock_quantity"]
 

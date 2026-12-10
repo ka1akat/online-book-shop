@@ -50,7 +50,9 @@ def products_with_rating():
     FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id
     GROUP BY p.product_id;
     """
-    return Product.objects.annotate(avg_rating=Avg("reviews__rating"), review_count=Count("reviews"))
+    return Product.objects.annotate(
+        avg_rating=Avg("reviews__rating"), review_count=Count("reviews")
+    ).prefetch_related("languages")  # языки книги одним запросом на весь список
 
 
 def number_param(params, name):
@@ -110,7 +112,7 @@ class LowStockView(ListAPIView):
     serializer_class = ProductSerializer
 
     def get_queryset(self):
-        return Product.objects.filter(stock_quantity__lt=10).order_by("stock_quantity")
+        return Product.objects.filter(stock_quantity__lt=10).prefetch_related("languages").order_by("stock_quantity")
 
 
 @api_view(["GET"])
@@ -441,6 +443,38 @@ def addresses_view(request):
         **values,
     )
     return Response(AddressSerializer(address).data, status=201)
+
+
+@api_view(["DELETE"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def delete_address_view(request, address_id):
+    """Покупатель убирает сохранённый адрес из своего списка."""
+    user = user_from_token(request)
+    if user is None:
+        return Response({"detail": "Log in to manage saved addresses."}, status=401)
+    # Чужой адрес и уже убранный адрес выглядят одинаково: 404, чтобы не подсказывать, что он есть
+    address = Address.objects.filter(
+        pk=address_id, is_saved=True, customer__email__iexact=user.email
+    ).first()
+    if address is None:
+        return Response({"detail": "Saved address not found."}, status=404)
+    with transaction.atomic():
+        if address.orders.exists():
+            # На адрес ссылаются заказы (PROTECT, T-2): строку оставляем для истории заказов,
+            # но из сохранённых адресов покупателя она пропадает
+            address.is_saved = False
+            address.is_default = False
+            address.save(update_fields=["is_saved", "is_default"])
+        else:
+            address.delete()
+        # Если убрали адрес по умолчанию — им становится следующий сохранённый
+        rest = Address.objects.filter(customer_id=address.customer_id, is_saved=True)
+        if not rest.filter(is_default=True).exists():
+            first = rest.order_by("address_id").first()
+            if first is not None:
+                rest.filter(pk=first.pk).update(is_default=True)
+    return Response(status=204)
 
 
 @api_view(["POST"])

@@ -2,6 +2,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Avg
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import Address, Category, DeliveryEvent, Order, OrderItem, Payment, Product, Review, StockRequest, StoreReview, SupportTicket, TicketMessage
@@ -9,6 +10,10 @@ from .services import available_quantity
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    # Языки хранятся в таблице PRODUCT_LANGUAGES, а в API это всё тот же список строк
+    available_languages = serializers.ListField(
+        child=serializers.CharField(max_length=30), required=False, max_length=10
+    )
     # Поле, которого нет в таблице: считаем, сколько можно купить с учётом броней
     available = serializers.SerializerMethodField()
     category_id = serializers.PrimaryKeyRelatedField(
@@ -27,6 +32,22 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
 
     category_name = serializers.CharField(source="category.category_name", read_only=True, allow_null=True)
+
+    # Книга и её языки сохраняются вместе: либо всё, либо ничего
+    @transaction.atomic
+    def create(self, validated_data):
+        languages = validated_data.pop("available_languages", [])
+        product = super().create(validated_data)
+        product.set_languages(languages)
+        return product
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        languages = validated_data.pop("available_languages", None)
+        product = super().update(instance, validated_data)
+        if languages is not None:  # языки не прислали — оставляем как были
+            product.set_languages(languages)
+        return product
 
     def get_available(self, product):
         return max(available_quantity(product), 0)

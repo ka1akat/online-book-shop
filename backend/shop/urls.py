@@ -9,6 +9,7 @@ urlpatterns = [
     path("reports/demand/", views.demand_report_view),
     path("reports/monthly-sales/", views.monthly_sales_report_view),
     path("addresses/", views.addresses_view),
+    path("addresses/<int:address_id>/", views.delete_address_view),
     path("products/", views.ProductListView.as_view()),
     path("products/low-stock/", views.LowStockView.as_view()),
     path("products/top-rated/", views.top_rated_view),

@@ -1875,3 +1875,45 @@ html .filters-btn:hover, html .filters-btn.filters-btn-on,
 .password-field input::-ms-reveal { display: none; }
 .password-eye { display: grid; place-items: center; width: 44px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .password-eye:hover, .password-eye[aria-pressed='true'] { color: var(--ink); }
+
+/* Корзина: сохранённые адреса — свой выпадающий список (у обычного <select> нельзя поставить корзинку) */
+.saved-addresses { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.saved-addresses-title { font-size: 13px; font-weight: 500; color: var(--muted); }
+.address-picker { position: relative; width: 100%; }
+.address-picker-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  padding: 10px 12px; border: 1px solid var(--glass-line); border-radius: 8px; background: var(--glass-strong);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.address-picker-toggle[aria-expanded='true'], .address-picker-toggle:focus-visible { outline: none; border-color: var(--ink); }
+.address-picker-toggle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.address-picker-arrow { flex: none; transition: transform .2s; }
+.address-picker-arrow-up { transform: rotate(180deg); }
+.address-picker-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; max-height: 240px; overflow-y: auto;
+  border: 1px solid var(--glass-line); border-radius: 8px; background: var(--surface); box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+}
+.saved-address { display: flex; align-items: stretch; }
+.saved-address + .saved-address { border-top: 1px dashed var(--glass-line); }
+.saved-address:hover, .saved-address-on { background: var(--glass-strong); }
+.saved-address-on .saved-address-pick { font-weight: 600; }
+.saved-address-pick {
+  flex: 1; min-width: 0; padding: 10px 12px; border: 0; background: none; text-align: left;
+  font: inherit; color: var(--ink); cursor: pointer; overflow-wrap: anywhere;
+}
+.saved-address-trash { display: grid; place-items: center; width: 44px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.saved-address-trash:hover { color: var(--danger); }
+.new-address-link { padding: 0; }
+:root[data-theme='dark'] .address-picker-toggle { background: var(--bg); }
+
+/* Окно подтверждения сайта по центру экрана (вместо браузерного confirm) */
+.confirm-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(20, 16, 12, .35); animation: sp-fade-bg .2s ease-out both; }
+.confirm-box {
+  position: fixed; left: 50%; top: 50%; z-index: 61; transform: translate(-50%, -50%);
+  width: min(420px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--glass-line); border-radius: 8px;
+  background: var(--surface); box-shadow: 0 20px 50px rgba(0, 0, 0, .18);
+}
+.confirm-box h3 { font-family: var(--display); font-size: 28px; font-weight: 400; line-height: 1.15; }
+.confirm-box p { margin: 6px 0 20px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.confirm-actions .btn + .btn { margin-top: 0; }

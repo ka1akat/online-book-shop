@@ -290,7 +290,6 @@ def product_fields(book, category):
         "description": book["description"],
         "page_count": book["pages"],
         "edition_info": book["edition"],
-        "available_languages": book["languages"],
         "publication_year": book["year"],
         "category": category,
         "price": book["price"],

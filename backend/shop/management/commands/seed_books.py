@@ -35,13 +35,17 @@ class Command(BaseCommand):
         for book in BOOKS:
             fields = product_fields(book, categories[book["category"]])
             if only_missing:
-                _, created = Product.objects.get_or_create(product_id=book["product_id"], defaults=fields)
+                product, created = Product.objects.get_or_create(product_id=book["product_id"], defaults=fields)
+                # Языки: у новой книги, а у старой — только если их ещё нет
+                if created or not product.languages.exists():
+                    product.set_languages(book["languages"])
                 # Книги, добавленные до появления обложек: ставим картинку, остальное не трогаем
                 Product.objects.filter(pk=book["product_id"], cover_url="").update(
                     cover_url=cover_url(book["product_id"])
                 )
             else:
-                _, created = Product.objects.update_or_create(product_id=book["product_id"], defaults=fields)
+                product, created = Product.objects.update_or_create(product_id=book["product_id"], defaults=fields)
+                product.set_languages(book["languages"])
             added += created
 
         mode = "missing" if only_missing else "all"

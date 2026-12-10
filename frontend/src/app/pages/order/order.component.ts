@@ -120,10 +120,13 @@ export class OrderComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Красиво группируем цифры карты по 4: 4111 1111 1111 1111
-  formatCard(value: string): void {
+  // Красиво группируем цифры карты по 4: 4111 1111 1111 1111. Больше 16 цифр и буквы ввести нельзя.
+  formatCard(value: string, input: HTMLInputElement): void {
     const digits = value.replace(/\D/g, '').slice(0, 16);
     this.cardNumber = digits.replace(/(.{4})(?=.)/g, '$1 ');
+    // Пишем прямо в поле: если номер после обрезки не изменился, Angular сам поле не обновит
+    // и лишняя цифра или буква осталась бы видна
+    input.value = this.cardNumber;
   }
 
   toggleSupport(): void {
