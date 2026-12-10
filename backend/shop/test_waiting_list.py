@@ -99,6 +99,8 @@ class NotificationTests(ShopUserMixin, APITestCase):
             "product_id": "P-2001", "product_name": "Sold out", "author": "A", "description": "",
             "publication_year": "", "category": self.category.pk,
             "price": "3000", "stock_quantity": "4",
+            # пустая таблица языков (inline product_languages, T-6)
+            "languages-TOTAL_FORMS": "0", "languages-INITIAL_FORMS": "0",
         })
         self.assertEqual(r.status_code, 302, getattr(r, "context", None) and r.context["adminform"].form.errors)
         self.assertTrue(StockRequest.objects.get().notified)

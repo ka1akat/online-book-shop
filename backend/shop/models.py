@@ -97,7 +97,6 @@ class Product(models.Model):
     description = models.TextField(blank=True, default="")
     page_count = models.PositiveSmallIntegerField(null=True, blank=True)
     edition_info = models.CharField(max_length=120, blank=True, default="")
-    available_languages = models.JSONField(default=list, blank=True)
     publication_year = models.PositiveSmallIntegerField(null=True, blank=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, db_column="category_id", related_name="products")
     price = models.DecimalField(max_digits=10, decimal_places=2)  # цена в KZT
@@ -120,6 +119,38 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.product_id} {self.product_name}"
+
+    # Языки издания лежат в PRODUCT_LANGUAGES (одна строка = один язык, 1NF).
+    # Для API и сайта они по-прежнему выглядят списком: ["English", "Russian"]
+    @property
+    def available_languages(self):
+        return [row.language for row in self.languages.all()]
+
+    def set_languages(self, languages):
+        """Заменяет языки книги. Порядок списка сохраняется (он же порядок на странице книги)."""
+        self.languages.all().delete()
+        unique = list(dict.fromkeys(name.strip() for name in languages if name.strip()))
+        ProductLanguage.objects.bulk_create(ProductLanguage(product=self, language=name) for name in unique)
+
+
+class ProductLanguage(models.Model):
+    """PRODUCT_LANGUAGES — на каких языках есть книга. Раньше это был список в одной ячейке
+    (products.available_languages), что нарушало 1NF: в ячейке должно быть одно значение."""
+
+    id = models.AutoField(primary_key=True)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, db_column="product_id", related_name="languages")
+    language = models.CharField(max_length=30)
+
+    class Meta:
+        db_table = "product_languages"
+        ordering = ["id"]  # в том порядке, в каком языки добавили
+        constraints = [
+            # Один язык у книги записан только один раз
+            models.UniqueConstraint(fields=["product", "language"], name="one_row_per_book_language"),
+        ]
+
+    def __str__(self):
+        return f"{self.product_id}: {self.language}"
 
 
 class PromoCode(models.Model):

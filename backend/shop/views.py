@@ -50,7 +50,9 @@ def products_with_rating():
     FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id
     GROUP BY p.product_id;
     """
-    return Product.objects.annotate(avg_rating=Avg("reviews__rating"), review_count=Count("reviews"))
+    return Product.objects.annotate(
+        avg_rating=Avg("reviews__rating"), review_count=Count("reviews")
+    ).prefetch_related("languages")  # языки книги одним запросом на весь список
 
 
 def number_param(params, name):
@@ -110,7 +112,7 @@ class LowStockView(ListAPIView):
     serializer_class = ProductSerializer
 
     def get_queryset(self):
-        return Product.objects.filter(stock_quantity__lt=10).order_by("stock_quantity")
+        return Product.objects.filter(stock_quantity__lt=10).prefetch_related("languages").order_by("stock_quantity")
 
 
 @api_view(["GET"])
