@@ -10,11 +10,13 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import hashlib
 import os
 import sys
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,13 +28,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # На своём компьютере всё работает как раньше. На сервере (Render) эти значения
 # приходят из переменных окружения (Environment), их задаёт render.yaml.
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-$t1=_h5+8!lpv!(qrs_6rkt$9nh(c@kp=&&h1q9)9bg$413&#9"
-)
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "true").lower() == "true"
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# Ключ НЕ хранится в репозитории. На сервере он приходит из переменной SECRET_KEY
+# (на Render его создаёт render.yaml: generateValue: true). Без неё сервер не запустится.
+SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set the SECRET_KEY environment variable (see .env.example).")
+    # Только для своего компьютера (DEBUG=true): ключ вычисляется из пути к проекту.
+    # Он одинаковый при каждом перезапуске (вход не сбрасывается), но в коде его нет
+    # и на сервере он никогда не используется.
+    SECRET_KEY = "local-dev-" + hashlib.sha256(str(BASE_DIR).encode()).hexdigest()
 
 # Какие адреса сайта Django принимает. Локально — localhost, на Render — *.onrender.com
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
