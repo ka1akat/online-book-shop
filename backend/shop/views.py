@@ -214,7 +214,12 @@ class ProductListView(ListCreateAPIView):
             queryset = queryset.filter(category_id=category_id)
         search = params.get("search")
         if search:
-            queryset = queryset.filter(Q(product_name__icontains=search) | Q(author__icontains=search))
+            # Поиск по трём типам данных: название книги, автор и категория (таблица categories)
+            queryset = queryset.filter(
+                Q(product_name__icontains=search)
+                | Q(author__icontains=search)
+                | Q(category__category_name__icontains=search)
+            )
 
         # Фильтр по цене: ?min_price=3000&max_price=7000
         min_price = number_param(params, "min_price")

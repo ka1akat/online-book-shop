@@ -21,6 +21,15 @@
       </label>
       @if (searchOpen() && searchQuery().trim()) {
         <div class="catalog-suggestions" role="listbox">
+          <!-- Три группы результатов = три типа данных: категории, авторы, книги -->
+          @if (categorySuggestions().length) {
+            <div class="catalog-suggestion-group">
+              <p>{{ language.categorySuggestionsLabel() }}</p>
+              @for (category of categorySuggestions(); track category.category_id) {
+                <button type="button" role="option" (click)="chooseCategory(category)">{{ language.category(category.category_name) }}</button>
+              }
+            </div>
+          }
           @if (authorSuggestions().length) {
             <div class="catalog-suggestion-group">
               <p>{{ language.authorSuggestionsLabel() }}</p>
@@ -39,7 +48,7 @@
               }
             </div>
           }
-          @if (!authorSuggestions().length && !bookSuggestions().length) {
+          @if (!categorySuggestions().length && !authorSuggestions().length && !bookSuggestions().length) {
             <p class="catalog-suggestions-empty">{{ language.searchNoSuggestions() }}</p>
           }
         </div>
