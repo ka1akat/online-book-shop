@@ -16,6 +16,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import AuditLog, Customer, Employee, Order, Payment, SupportTicket, TicketMessage
+from .test_helpers import make_address
 from .tickets import MAX_MESSAGES_PER_TICKET, add_customer_message, add_support_message, new_ticket
 from .views import TOKEN_SALT, make_token
 
@@ -27,7 +28,7 @@ FOLLOW_UP = "It has been a week now, any news about my order?"
 
 def make_order(customer):
     return Order.objects.create(
-        customer=customer, status="paid", reserved_until=timezone.now() + timedelta(minutes=15)
+        customer=customer, address=make_address(customer), status="paid", reserved_until=timezone.now() + timedelta(minutes=15)
     )
 
 

@@ -110,6 +110,18 @@ export class CartComponent {
     this.customer.floor = address.floor;
   }
 
+  // Убрать выбранный адрес из сохранённых. Старые заказы на этот адрес не меняются.
+  deleteSavedAddress(): void {
+    const id = this.selectedSavedAddressId;
+    const token = this.auth.user()?.token;
+    if (id === null || !token) return;
+    if (!confirm(this.language.tr('Delete this saved address?'))) return;
+    this.api.deleteSavedAddress(id, token).subscribe({
+      next: () => this.loadSavedAddresses(),
+      error: () => this.savedAddressMessage.set(this.language.tr('Could not delete the address. Please try again.')),
+    });
+  }
+
   // Сохранить адрес можно только в свой аккаунт
   isOwnEmail(): boolean {
     const email = this.auth.user()?.email;

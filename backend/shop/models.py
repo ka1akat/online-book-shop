@@ -221,7 +221,8 @@ class Order(models.Model):
     # заказ без входа не менял данные покупателя с такой же почтой
     recipient_name = models.CharField(max_length=100, blank=True, default="")
     recipient_phone = models.CharField(max_length=20, blank=True, default="")
-    address = models.ForeignKey("Address", on_delete=models.PROTECT, null=True, blank=True, db_column="address_id", related_name="orders")
+    # T-2: у каждого заказа есть адрес (NOT NULL). PROTECT — адрес, на который был заказ, нельзя удалить
+    address = models.ForeignKey("Address", on_delete=models.PROTECT, db_column="address_id", related_name="orders")
     delivery_method = models.CharField(max_length=10, choices=DeliveryMethod.choices, default=DeliveryMethod.DELIVERY)
     order_date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RESERVED)

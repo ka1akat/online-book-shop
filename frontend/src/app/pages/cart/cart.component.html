@@ -90,6 +90,9 @@
               }
             </select>
           </label>
+          @if (selectedSavedAddressId !== null) {
+            <p class="muted small"><button class="link-btn" type="button" (click)="deleteSavedAddress()">{{ language.tr('Delete this saved address') }}</button></p>
+          }
         }
         @if (savedAddressMessage()) { <p class="muted small">{{ language.tr(savedAddressMessage()) }}</p> }
         <label>{{ language.tr('City') }}<input name="city" [(ngModel)]="customer.city" (ngModelChange)="editAddress()" required maxlength="100" /></label>

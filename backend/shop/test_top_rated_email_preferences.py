@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Customer, Order, OrderItem, Product, Review, StockRequest, WishlistItem
-from .test_helpers import make_product
+from .test_helpers import make_address, make_product
 from .services import notify_waiting_customers
 
 
@@ -173,7 +173,7 @@ class PreferencesAndRecommendationsTests(ShopData):
     def test_bought_books_not_recommended(self):
         auth = self.register()
         customer, _ = Customer.objects.get_or_create(email="karakat@example.com", defaults={"full_name": "Karakat"})
-        order = Order.objects.create(customer=customer, status="paid",
+        order = Order.objects.create(customer=customer, address=make_address(customer), status="paid",
                                      reserved_until=timezone.now() + timedelta(minutes=15))
         OrderItem.objects.create(order=order, product=self.books["P-3001"], quantity=1, unit_price=2000)
         r = self.client.get("/api/recommendations/", **auth)

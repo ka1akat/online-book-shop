@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Customer, Order, Product, StockRequest, WishlistItem
-from .test_helpers import make_product
+from .test_helpers import make_address, make_product
 from .services import notify_waiting_customers
 
 
@@ -148,7 +148,7 @@ class NotificationTests(ShopUserMixin, APITestCase):
 class MyOrdersTests(ShopUserMixin, APITestCase):
     def make_order(self, email):
         customer, _ = Customer.objects.get_or_create(email=email, defaults={"full_name": email})
-        return Order.objects.create(customer=customer, reserved_until=timezone.now() + timedelta(minutes=15))
+        return Order.objects.create(customer=customer, address=make_address(customer), reserved_until=timezone.now() + timedelta(minutes=15))
 
     def test_customer_sees_only_own_orders_newest_first(self):
         token = self.register()

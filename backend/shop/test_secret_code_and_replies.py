@@ -9,6 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Customer, Employee, Order, SupportTicket
+from .test_helpers import make_address
 from .moderation import check_support_message
 from .views import make_token
 
@@ -18,7 +19,7 @@ GOOD_TEXT = "My parcel has not arrived yet, please check the delivery."
 
 def make_order(customer, status="paid"):
     return Order.objects.create(
-        customer=customer, status=status, reserved_until=timezone.now() + timedelta(minutes=15)
+        customer=customer, address=make_address(customer), status=status, reserved_until=timezone.now() + timedelta(minutes=15)
     )
 
 

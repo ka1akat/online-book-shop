@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Customer, Employee, Order, SupportTicket
+from .test_helpers import make_address
 from .views import SupportThrottle, make_token
 
 URL = "/api/support/"
@@ -18,7 +19,7 @@ class SupportApiTests(APITestCase):
         cache.clear()  # счётчик ограничения запросов не должен переходить из теста в тест
         self.customer = Customer.objects.create(full_name="Aidar Nurlanov", email="aidar@example.com")
         self.order = Order.objects.create(
-            customer=self.customer, status="paid", reserved_until=timezone.now() + timedelta(minutes=15)
+            customer=self.customer, address=make_address(self.customer), status="paid", reserved_until=timezone.now() + timedelta(minutes=15)
         )
         Customer.objects.create(full_name="Dana Sarsen", email="dana@example.com")
 
@@ -92,7 +93,7 @@ class SupportAdminTests(APITestCase):
     def setUp(self):
         cache.clear()
         customer = Customer.objects.create(full_name="Aidar Nurlanov", email="aidar@example.com")
-        order = Order.objects.create(customer=customer, status="paid",
+        order = Order.objects.create(customer=customer, address=make_address(customer), status="paid",
                                      reserved_until=timezone.now() + timedelta(minutes=15))
         self.refund = SupportTicket.objects.create(order=order, customer=customer, topic="refund",
                                                    message="Please refund this order.")
