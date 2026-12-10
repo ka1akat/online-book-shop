@@ -33,7 +33,7 @@
             <p class="book-description">{{ language.tr(b.description) }}</p>
           }
           <div class="book-meta">
-            <span><strong>{{ language.tr('Genre:') }}</strong> {{ language.category(b.genre) }}</span>
+            <span><strong>{{ language.tr('Genre:') }}</strong> {{ language.category(b.category_name) }}</span>
             @if (b.publication_year) {
               <span><strong>{{ language.tr('First published:') }}</strong> {{ b.publication_year }}</span>
             }

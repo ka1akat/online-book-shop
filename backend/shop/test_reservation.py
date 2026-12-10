@@ -11,9 +11,9 @@ TEST_ADDRESS = {"city": "Semey", "within_city": True, "full_address": "Abay Stre
 class ReservationExtraTests(TestCase):
     def setUp(self):
         make_product(product_id="P-1001", product_name="1984", author="Orwell",
-                               genre="novel", price=1000, stock_quantity=5)
+                               price=1000, stock_quantity=5)
         make_product(product_id="P-1002", product_name="Little Prince",
-                               author="Saint-Exupery", genre="tale", price=800, stock_quantity=3)
+                               author="Saint-Exupery", price=800, stock_quantity=3)
         self.customer = {"full_name": "Aigerim", "email": "a@test.kz", "phone": ""}
 
     def test_reservation_lasts_exactly_15_minutes(self):

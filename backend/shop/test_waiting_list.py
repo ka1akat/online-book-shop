@@ -15,11 +15,9 @@ class ShopUserMixin:
     def setUp(self):
         self.category = Category.objects.create(category_name="Novels")
         self.sold_out = make_product(
-            product_id="P-2001", product_name="Sold out", author="A", genre="X",
-            category=self.category, price=3000, stock_quantity=0)
+            product_id="P-2001", product_name="Sold out", author="A", category=self.category, price=3000, stock_quantity=0)
         self.in_stock = make_product(
-            product_id="P-2002", product_name="In stock", author="B", genre="X",
-            category=self.category, price=4000, stock_quantity=5)
+            product_id="P-2002", product_name="In stock", author="B", category=self.category, price=4000, stock_quantity=5)
 
     def register(self, email="karakat@example.com", name="Karakat"):
         r = self.client.post("/api/register/", {
@@ -99,7 +97,7 @@ class NotificationTests(ShopUserMixin, APITestCase):
         self.client.force_login(admin_user)
         r = self.client.post("/admin/shop/product/P-2001/change/", {
             "product_id": "P-2001", "product_name": "Sold out", "author": "A", "description": "",
-            "publication_year": "", "genre": "X", "category": self.category.pk,
+            "publication_year": "", "category": self.category.pk,
             "price": "3000", "stock_quantity": "4",
         })
         self.assertEqual(r.status_code, 302, getattr(r, "context", None) and r.context["adminform"].form.errors)

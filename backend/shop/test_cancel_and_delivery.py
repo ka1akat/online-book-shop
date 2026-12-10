@@ -20,7 +20,7 @@ def make_book(product_id="P-1001", stock=5, price=1000):
     category, _ = Category.objects.get_or_create(category_name="AUTOTEST CATEGORY")
     return make_product(
         product_id=product_id, product_name="Book " + product_id, author="Author",
-        genre="genre", price=price, stock_quantity=stock, category=category,
+        price=price, stock_quantity=stock, category=category,
     )
 
 

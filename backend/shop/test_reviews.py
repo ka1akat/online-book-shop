@@ -11,11 +11,11 @@ from .test_helpers import make_product
 class ReviewTests(APITestCase):
     def setUp(self):
         self.cheap = make_product(
-            product_id="P-1001", product_name="Cheap", author="A", genre="X", price=2000, stock_quantity=5)
+            product_id="P-1001", product_name="Cheap", author="A", price=2000, stock_quantity=5)
         self.mid = make_product(
-            product_id="P-1002", product_name="Middle", author="B", genre="X", price=5000, stock_quantity=5)
+            product_id="P-1002", product_name="Middle", author="B", price=5000, stock_quantity=5)
         self.expensive = make_product(
-            product_id="P-1003", product_name="Expensive", author="C", genre="X", price=9000, stock_quantity=5)
+            product_id="P-1003", product_name="Expensive", author="C", price=9000, stock_quantity=5)
 
     def register(self, email="aruzhan@example.com", name="Aruzhan"):
         r = self.client.post("/api/register/", {

@@ -76,8 +76,6 @@ def create_order(customer_data, items, delivery_method=Order.DeliveryMethod.DELI
             customer=customer,
             is_saved=save_address,
             is_default=save_address,
-            street=address_data["full_address"],
-            building="",
             **address_data,
         )
 
@@ -186,7 +184,6 @@ def pay_order(order_id, card_number):
 
                 StockLog.objects.create(
                     product_id=item.product_id,
-                    changed_by="payment-system",
                     change_amount=-item.quantity,
                     reason="sale",
                 )
@@ -207,7 +204,7 @@ def pay_order(order_id, card_number):
 
     return order
 @transaction.atomic
-def refund_payment(payment_id, employee=None, changed_by="finance", reason="other"):
+def refund_payment(payment_id, employee=None, reason="other"):
     """
     Возврат платежа одной транзакцией:
     платёж -> refunded (с причиной и временем), заказ -> cancelled,
@@ -239,7 +236,6 @@ def refund_payment(payment_id, employee=None, changed_by="finance", reason="othe
         )
         StockLog.objects.create(
             product_id=item.product_id,
-            changed_by=changed_by,
             employee=employee,
             change_amount=item.quantity,
             reason="refund",
