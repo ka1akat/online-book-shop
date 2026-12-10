@@ -488,11 +488,19 @@ export class LanguageService {
   }
 
   searchLabel(): string {
-    return this.current() === 'ru' ? 'Поиск по названию или автору' : 'Search by title or author';
+    return { en: 'Search by title, author or category', ru: 'Поиск по названию, автору или категории', kk: 'Атауы, авторы немесе санаты бойынша іздеу' }[this.current()];
   }
 
   searchPlaceholder(): string {
-    return this.current() === 'ru' ? 'Начните вводить название книги или имя автора' : 'Start typing a book title or author name';
+    return {
+      en: 'Start typing a book title, author or category',
+      ru: 'Начните вводить название книги, автора или категорию',
+      kk: 'Кітап атауын, авторды немесе санатты жаза бастаңыз',
+    }[this.current()];
+  }
+
+  categorySuggestionsLabel(): string {
+    return { en: 'Categories', ru: 'Категории', kk: 'Санаттар' }[this.current()];
   }
 
   authorSuggestionsLabel(): string {

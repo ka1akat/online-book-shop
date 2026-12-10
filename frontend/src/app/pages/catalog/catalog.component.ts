@@ -57,6 +57,14 @@ export class CatalogComponent implements OnInit {
     }
     return [...uniqueAuthors].map(([value, label]) => ({ value, label }));
   });
+  // Третий тип данных в поиске — категории (отдельная таблица categories в базе).
+  // Ищем и по английскому названию, и по переводу: «фэнт» находит Fantasy
+  categorySuggestions = computed(() => {
+    const query = this.queryWords();
+    if (!query.length) return [];
+    return this.categories().filter((category) =>
+      matches(`${this.language.category(category.category_name)} ${category.category_name}`, query));
+  });
   bookSuggestions = computed(() => {
     const query = this.queryWords();
     if (!query.length) return [];
@@ -76,6 +84,9 @@ export class CatalogComponent implements OnInit {
       product.author,
       this.language.bookTitle(product.product_name),
       this.language.authorName(product.author),
+      // категория книги: «fantasy» или «фэнтези» сразу показывает книги этой категории
+      product.category_name ?? '',
+      this.language.category(product.category_name),
     ].join(' '), query));
   });
   loading = signal(true);
@@ -179,6 +190,11 @@ export class CatalogComponent implements OnInit {
     this.searchQuery.set(this.language.authorName(author));
     this.searchOpen.set(false);
     this.setCategory(null);
+  }
+
+  // Клик по категории в подсказках: поиск очищается, каталог показывает книги этой категории
+  chooseCategory(category: Category): void {
+    this.selectCategory(category.category_id);
   }
 
   chooseBook(product: Product): void {
