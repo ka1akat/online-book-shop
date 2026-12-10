@@ -83,8 +83,10 @@
                   inputmode="numeric"
                   autocomplete="off"
                   placeholder="4111 1111 1111 1111"
+                  maxlength="19"
+                  #cardInput
                   [ngModel]="cardNumber"
-                  (ngModelChange)="formatCard($event)"
+                  (ngModelChange)="formatCard($event, cardInput)"
                 />
               </label>
               @if (payError()) {
