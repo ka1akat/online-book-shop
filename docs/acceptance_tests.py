@@ -110,9 +110,11 @@ r = post("/api/products/", {"product_id": "P-9003", "product_name": "Delivery Bo
                             "category_id": fantasy.category_id, "price": "1000.00", "stock_quantity": 20})
 c.logout()
 log = StockLog.objects.filter(product_id="P-9003").first()
+# T-1: the old text column stock_log.changed_by was dropped; the login now comes from employee -> user.
+_login = log.employee.user.username if log is not None and log.employee_id else None
 rec("AT-06b", "FR-06 (criterion 5)", "Warehouse stock change is logged with employee_id and login",
-    r.status_code == 201 and log is not None and log.employee_id is not None and log.changed_by == "wh_test" and log.reason == "delivery",
-    f"HTTP {r.status_code}; log: employee_id={getattr(log,'employee_id',None)}, changed_by={getattr(log,'changed_by',None)}, reason={getattr(log,'reason',None)}")
+    r.status_code == 201 and log is not None and log.employee_id is not None and _login == "wh_test" and log.reason == "delivery",
+    f"HTTP {r.status_code}; log: employee_id={getattr(log,'employee_id',None)}, login={_login}, reason={getattr(log,'reason',None)}")
 
 # ---------- AT-07 Notify me ----------
 r = post("/api/products/P-1001/notify/", {"email": "aidana@test.com"})
@@ -126,7 +128,7 @@ rec("AT-07", "FR-07 crit. 1-2", "'Notify me' on an out-of-stock book saves one S
 # ---------- AT-08 refund (new FR-09) ----------
 pay = Payment.objects.get(order_id=order_id)
 stock_before = Product.objects.get(pk="P-1002").stock_quantity
-refund_payment(pay.payment_id, changed_by="finance", reason="customer_request" if "customer_request" in Payment.RefundReason.values else Payment.RefundReason.values[0])
+refund_payment(pay.payment_id, reason="customer_request" if "customer_request" in Payment.RefundReason.values else Payment.RefundReason.values[0])
 pay.refresh_from_db(); o = Order.objects.get(pk=order_id)
 stock_after = Product.objects.get(pk="P-1002").stock_quantity
 rl = StockLog.objects.filter(product_id="P-1002", reason="refund").exists()
@@ -303,8 +305,11 @@ post("/api/products/P-1001/notify/", {}, **H)                     # w12 waits fo
 c.login(username="demo_warehouse", password="demo12345")
 pa = Product.objects.get(pk="P-1001")
 rr = c.post(f"/admin/shop/product/P-1001/change/", {"product_id": "P-1001", "product_name": pa.product_name, "author": pa.author,
-            "description": pa.description, "publication_year": pa.publication_year or "", "genre": pa.genre or "X",
-            "category": pa.category_id, "price": str(pa.price), "stock_quantity": "5"})
+            "description": pa.description, "publication_year": pa.publication_year or "",
+            "category": pa.category_id, "price": str(pa.price), "stock_quantity": "5",
+            # T-6: the product page has an inline table of languages; the admin form expects its management fields
+            "languages-TOTAL_FORMS": "0", "languages-INITIAL_FORMS": "0",
+            "languages-MIN_NUM_FORMS": "0", "languages-MAX_NUM_FORMS": "1000"})
 c.logout()
 pa.refresh_from_db()
 sr = StockRequest.objects.filter(customer__email="w12@test.com", product_id="P-1001").first()
